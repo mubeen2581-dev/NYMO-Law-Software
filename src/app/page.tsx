@@ -24,29 +24,29 @@ export default function HomePage() {
       <header className="sticky top-0 z-30 bg-white border-b border-[#E2E8F0]">
         <div className="max-w-6xl mx-auto h-16 px-4 flex items-center gap-6">
           <Link href="/" className="flex items-center gap-2 shrink-0">
-            <span className="w-8 h-8 rounded bg-[#F69139] flex items-center justify-center">
+            <span className="w-8 h-8 rounded bg-[#2563EB] flex items-center justify-center">
               <Scale size={16} className="text-white" />
             </span>
-            <span className="font-semibold text-[#1E365E] tracking-wide">NYMO</span>
+            <span className="font-semibold text-[#0F172A] tracking-wide">NYMO</span>
           </Link>
-          <nav className="hidden md:flex items-center gap-5 text-[13px] text-[#1E365E]">
-            <a href="#features" className="hover:text-[#2B6CB0]">Features</a>
-            <a href="#matters" className="hover:text-[#2B6CB0]">Matter Management</a>
-            <a href="#accounting" className="hover:text-[#2B6CB0]">Legal Accounting</a>
-            <a href="#security" className="hover:text-[#2B6CB0]">Security</a>
+          <nav className="hidden md:flex items-center gap-5 text-[13px] text-[#0F172A]">
+            <a href="#features" className="hover:text-[#2563EB]">Features</a>
+            <a href="#matters" className="hover:text-[#2563EB]">Matter Management</a>
+            <a href="#accounting" className="hover:text-[#2563EB]">Legal Accounting</a>
+            <a href="#security" className="hover:text-[#2563EB]">Security</a>
           </nav>
           <div className="ml-auto flex items-center gap-2">
-            <Link href="/login" className="h-9 px-3 inline-flex items-center rounded border border-[#1E365E] text-[#1E365E] text-[13px] font-semibold hover:bg-[#F4F6F9]">
+            <Link href="/login" className="h-9 px-3 inline-flex items-center rounded border border-[#0F172A] text-[#0F172A] text-[13px] font-semibold hover:bg-[#F8FAFC]">
               Log In
             </Link>
-            <button onClick={() => { setDemo(true); setSent(false) }} className="h-9 px-3 rounded bg-[#F69139] hover:bg-[#e07f28] text-white text-[13px] font-semibold">
+            <button onClick={() => { setDemo(true); setSent(false) }} className="h-9 px-3 rounded bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[13px] font-semibold">
               Book a Demo
             </button>
           </div>
         </div>
       </header>
 
-      <section className="bg-gradient-to-br from-[#1E365E] via-[#1E365E] to-[#2B6CB0] text-white">
+      <section className="bg-gradient-to-br from-[#0F172A] via-[#0F172A] to-[#2563EB] text-white">
         <div className="max-w-6xl mx-auto px-4 py-16 grid lg:grid-cols-2 gap-10 items-center">
           <div>
             <h1 className="text-4xl font-semibold leading-tight">Everything you need to run a modern law firm</h1>
@@ -54,7 +54,7 @@ export default function HomePage() {
               Matter management, automated legal forms, time recording, and trust accounting in one workspace your fee earners will actually use.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/login" className="h-10 px-4 inline-flex items-center rounded bg-[#F69139] hover:bg-[#e07f28] text-white text-[13px] font-semibold">
+              <Link href="/login" className="h-10 px-4 inline-flex items-center rounded bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[13px] font-semibold">
                 Access Client & Staff Portal
               </Link>
               <a href="#features" className="h-10 px-4 inline-flex items-center rounded border border-white/40 text-white text-[13px] font-semibold hover:bg-white/10">
@@ -66,14 +66,14 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="features" className="bg-[#F4F6F9] py-14">
+      <section id="features" className="bg-[#F8FAFC] py-14">
         <div className="max-w-6xl mx-auto px-4">
-          <h2 className="text-[22px] font-semibold text-[#1E365E] mb-6">The practice platform</h2>
+          <h2 className="text-[22px] font-semibold text-[#0F172A] mb-6">The practice platform</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {pillars.map(item => (
               <article key={item.title} id={item.title.startsWith('Case') ? 'matters' : item.title.startsWith('Trust') ? 'accounting' : undefined} className="bg-white border border-[#E2E8F0] rounded-md p-4">
-                <item.icon size={18} className="text-[#1E365E]" />
-                <h3 className="mt-3 text-[14px] font-semibold text-[#1E365E]">{item.title}</h3>
+                <item.icon size={18} className="text-[#0F172A]" />
+                <h3 className="mt-3 text-[14px] font-semibold text-[#0F172A]">{item.title}</h3>
                 <p className="mt-1 text-[13px] text-slate-600">{item.body}</p>
               </article>
             ))}
@@ -83,14 +83,14 @@ export default function HomePage() {
 
       <section id="security" className="bg-white py-10">
         <div className="max-w-6xl mx-auto px-4 flex flex-wrap items-center gap-2">
-          <span className="text-[13px] font-semibold text-[#1E365E] mr-2">Practice areas</span>
+          <span className="text-[13px] font-semibold text-[#0F172A] mr-2">Practice areas</span>
           {areas.map(area => (
             <span key={area} className="text-[12px] px-2.5 py-1 rounded-full border border-[#E2E8F0] text-slate-600">{area}</span>
           ))}
         </div>
       </section>
 
-      <footer className="bg-[#1E365E] text-white">
+      <footer className="bg-[#0F172A] text-white">
         <div className="max-w-6xl mx-auto px-4 py-8 flex flex-wrap items-center gap-4 justify-between">
           <div>
             <div className="font-semibold">NYMO</div>
@@ -111,10 +111,10 @@ export default function HomePage() {
             onClick={e => e.stopPropagation()}
             onSubmit={e => { e.preventDefault(); setSent(true) }}
           >
-            <h2 className="text-[16px] font-semibold text-[#1E365E]">Request a demo</h2>
+            <h2 className="text-[16px] font-semibold text-[#0F172A]">Request a demo</h2>
             <p className="text-[13px] text-slate-500 mt-1">Tell us about the firm and we will open a workspace walkthrough.</p>
             {sent ? (
-              <p className="mt-4 text-[13px] text-[#1E365E]">Request received. You can also sign in now with the demo attorney account.</p>
+              <p className="mt-4 text-[13px] text-[#0F172A]">Request received. You can also sign in now with the demo attorney account.</p>
             ) : (
               <div className="mt-4 space-y-2">
                 <input required aria-label="Your name" placeholder="Your name" className="w-full h-9 border border-[#E2E8F0] rounded px-2 text-[13px]" />
@@ -124,7 +124,7 @@ export default function HomePage() {
             )}
             <div className="mt-4 flex justify-end gap-2">
               <button type="button" onClick={() => setDemo(false)} className="h-9 px-3 rounded border border-[#E2E8F0] text-[13px]">Close</button>
-              {!sent && <button type="submit" className="h-9 px-3 rounded bg-[#F69139] text-white text-[13px] font-semibold">Get Started</button>}
+              {!sent && <button type="submit" className="h-9 px-3 rounded bg-[#2563EB] text-white text-[13px] font-semibold">Get Started</button>}
             </div>
           </form>
         </div>
@@ -137,15 +137,15 @@ function WorkspacePreview() {
   return (
     <div className="relative">
       <div className="bg-white text-gray-800 rounded-md shadow-2xl border border-white/20 overflow-hidden">
-        <div className="h-8 bg-[#1E365E] flex items-center px-3 gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#F69139]" />
+        <div className="h-8 bg-[#0F172A] flex items-center px-3 gap-2">
+          <span className="w-2 h-2 rounded-full bg-[#2563EB]" />
           <span className="text-[11px] text-white/80">AJ/060/24 · Luca Austin · Purchase</span>
         </div>
         <div className="flex h-52">
           <div className="w-[34%] border-r border-[#E2E8F0] p-3 text-[11px]">
             <div className="text-[10px] font-semibold text-slate-400">DETAILS</div>
             <div className="mt-2 text-slate-400">Buyer</div>
-            <div className="font-medium text-[#1E365E]">Mr Luca Austin</div>
+            <div className="font-medium text-[#0F172A]">Mr Luca Austin</div>
             <div className="mt-2 text-slate-400">Seller</div>
             <div className="font-medium">Mrs Georgina Banks</div>
             <div className="mt-2 text-slate-400">Exchange</div>
@@ -160,7 +160,7 @@ function WorkspacePreview() {
         </div>
       </div>
       {['Matter AI', 'Automated Billing', 'Cloud Secure'].map((label, i) => (
-        <span key={label} className="absolute text-[11px] font-medium bg-white text-[#1E365E] border border-[#E2E8F0] rounded-full px-2 py-1 shadow-sm" style={{ top: i === 0 ? -12 : undefined, right: i === 0 ? 12 : undefined, bottom: i === 1 ? 16 : i === 2 ? -10 : undefined, left: i === 1 ? -8 : i === 2 ? 24 : undefined }}>
+        <span key={label} className="absolute text-[11px] font-medium bg-white text-[#0F172A] border border-[#E2E8F0] rounded-full px-2 py-1 shadow-sm" style={{ top: i === 0 ? -12 : undefined, right: i === 0 ? 12 : undefined, bottom: i === 1 ? 16 : i === 2 ? -10 : undefined, left: i === 1 ? -8 : i === 2 ? 24 : undefined }}>
           {label}
         </span>
       ))}

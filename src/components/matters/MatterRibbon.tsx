@@ -40,7 +40,7 @@ export function MatterRibbon({ onAction }: { onAction: (id: string) => void }) {
             <button
               key={item.id}
               onClick={() => onAction(item.id)}
-              className={`w-[76px] flex flex-col items-center justify-center gap-1 py-1.5 rounded text-[11px] leading-tight text-[#1E365E] hover:bg-[#F4F6F9] ${item.id === 'ai' ? 'bg-[#FFF6EC] text-[#C56A12]' : ''}`}
+              className={`w-[76px] flex flex-col items-center justify-center gap-1 py-1.5 rounded text-[11px] leading-tight text-[#0F172A] hover:bg-[#F8FAFC] ${item.id === 'ai' ? 'bg-[#EFF6FF] text-[#2563EB]' : ''}`}
             >
               <item.icon size={16} strokeWidth={1.75} />
               <span>{item.label}</span>

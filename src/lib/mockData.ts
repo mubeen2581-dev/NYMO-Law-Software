@@ -50,34 +50,3 @@ export const mockTimeEntries = [
   { id: '4', date: '2024-11-18', solicitor: 'Sarah Johnson', client: 'Mohammed Al-Hassan', caseRef: 'NYM/2024/CON/004', description: 'Review search results and report to client', hours: 1.5, rate: 185, chargeable: true, billed: false },
   { id: '5', date: '2024-11-18', solicitor: 'David Chen', client: 'Emma Thompson', caseRef: 'NYM/2024/EMP/005', description: 'Drafting ET1 claim form', hours: 3.0, rate: 185, chargeable: true, billed: false },
 ]
-
-export const dashboardStats = {
-  activeCases: 47,
-  newClients: 8,
-  upcomingAppointments: 12,
-  courtDates: 5,
-  outstandingTasks: 23,
-  caseDeadlines: 7,
-  outstandingInvoices: 18450,
-  legalAidPending: 4,
-  monthlyRevenue: 42380,
-  staffActive: 6,
-}
-
-export const monthlyRevenueData = [
-  { month: 'Jun', revenue: 28400, target: 35000 },
-  { month: 'Jul', revenue: 31200, target: 35000 },
-  { month: 'Aug', revenue: 29800, target: 35000 },
-  { month: 'Sep', revenue: 36500, target: 35000 },
-  { month: 'Oct', revenue: 38200, target: 40000 },
-  { month: 'Nov', revenue: 42380, target: 40000 },
-]
-
-export const casesByAreaData = [
-  { area: 'Criminal', count: 12, color: '#3253b7' },
-  { area: 'Family', count: 9, color: '#d4a822' },
-  { area: 'Conveyancing', count: 11, color: '#10b981' },
-  { area: 'Immigration', count: 7, color: '#f59e0b' },
-  { area: 'Employment', count: 5, color: '#6366f1' },
-  { area: 'Other', count: 3, color: '#94a3b8' },
-]

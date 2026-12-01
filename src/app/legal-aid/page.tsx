@@ -43,7 +43,7 @@ export default function LegalAidPage() {
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
           {[
-            { label: 'Active Legal Aid Matters', value: '3', color: '#0d1b5c', icon: Scale },
+            { label: 'Active Legal Aid Matters', value: '3', color: '#0F172A', icon: Scale },
             { label: 'Claims in Draft', value: '2', color: '#6366f1', icon: FileText },
             { label: 'Pending Submission', value: '4', color: '#f59e0b', icon: Clock },
             { label: 'Submitted This Month', value: '1', color: '#10b981', icon: CheckCircle },

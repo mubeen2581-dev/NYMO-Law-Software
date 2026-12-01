@@ -53,7 +53,7 @@ export function CorrespondenceTable({
             <button
               key={f}
               onClick={() => onFilter(f)}
-              className={`px-2.5 py-1 text-[12px] ${filter === f ? 'bg-[#1E365E] text-white' : 'bg-white text-slate-600 hover:bg-[#F4F6F9]'}`}
+              className={`px-2.5 py-1 text-[12px] ${filter === f ? 'bg-[#0F172A] text-white' : 'bg-white text-slate-600 hover:bg-[#F8FAFC]'}`}
             >
               {f}
             </button>
@@ -64,7 +64,7 @@ export function CorrespondenceTable({
           value={search}
           onChange={e => onSearch(e.target.value)}
           placeholder="Search correspondence"
-          className="ml-auto h-7 w-52 border border-[#E2E8F0] rounded px-2 text-[12px] outline-none focus:ring-1 focus:ring-[#1E365E]"
+          className="ml-auto h-7 w-52 border border-[#E2E8F0] rounded px-2 text-[12px] outline-none focus:ring-1 focus:ring-[#0F172A]"
         />
       </div>
       <div className="flex-1 overflow-auto">
@@ -89,7 +89,7 @@ export function CorrespondenceTable({
                 <tr
                   key={item.id}
                   onClick={() => onOpen(item)}
-                  className={`border-b border-[#E2E8F0] cursor-pointer ${active ? 'bg-[#FFF6EC]' : 'hover:bg-[#F4F6F9]'}`}
+                  className={`border-b border-[#E2E8F0] cursor-pointer ${active ? 'bg-[#EFF6FF]' : 'hover:bg-[#F8FAFC]'}`}
                 >
                   <td className="px-2 py-1.5" onClick={e => e.stopPropagation()}>
                     <input aria-label={`Select ${item.subject}`} type="checkbox" checked={checked.includes(item.id)} onChange={() => onToggle(item.id)} />

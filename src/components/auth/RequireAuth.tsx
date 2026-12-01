@@ -14,7 +14,7 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
   }, [router])
 
   if (!ready) {
-    return <div className="h-screen bg-[#1E365E]" />
+    return <div className="h-screen bg-[#0F172A]" />
   }
   return <>{children}</>
 }

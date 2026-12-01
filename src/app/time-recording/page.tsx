@@ -98,10 +98,10 @@ export default function TimeRecordingPage() {
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: 'Hours This Month', value: `${totalHours}h`, icon: Clock, color: '#0d1b5c' },
+            { label: 'Hours This Month', value: `${totalHours}h`, icon: Clock, color: '#0F172A' },
             { label: 'Billed Hours', value: `${billedHours}h`, icon: CheckSquare, color: '#10b981' },
             { label: 'Unbilled Value', value: formatCurrency(unbilledValue), icon: DollarSign, color: '#f59e0b' },
-            { label: 'Team Efficiency', value: '78%', icon: TrendingUp, color: '#3253b7' },
+            { label: 'Team Efficiency', value: '78%', icon: TrendingUp, color: '#2563EB' },
           ].map((s, i) => (
             <div key={i} className="bg-white rounded-xl border border-gray-200 p-4">
               <div className="w-9 h-9 rounded-lg flex items-center justify-center mb-3" style={{ background: s.color + '15' }}>

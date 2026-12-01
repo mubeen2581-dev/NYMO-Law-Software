@@ -65,8 +65,8 @@ export default function AccountsPage() {
 
           <div className="bg-white rounded-xl border border-gray-200 p-5">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-lg bg-navy-50 flex items-center justify-center" style={{ background: '#0d1b5c18' }}>
-                <BookOpen size={18} style={{ color: '#0d1b5c' }} />
+              <div className="w-10 h-10 rounded-lg bg-navy-50 flex items-center justify-center" style={{ background: '#0F172A18' }}>
+                <BookOpen size={18} style={{ color: '#0F172A' }} />
               </div>
               <div>
                 <div className="text-xs text-gray-400">Office Account</div>

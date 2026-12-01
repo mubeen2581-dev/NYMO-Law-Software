@@ -23,7 +23,7 @@ export function NewMatterModal({
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-6" onClick={onClose}>
       <div className="bg-white w-full max-w-lg rounded-md border border-[#E2E8F0] shadow-xl" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#E2E8F0] bg-[#1E365E] text-white rounded-t-md">
+        <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#E2E8F0] bg-[#0F172A] text-white rounded-t-md">
           <h2 className="text-[15px] font-semibold">New matter</h2>
           <button aria-label="Close new matter" onClick={onClose}><X size={16} /></button>
         </div>
@@ -78,7 +78,7 @@ export function NewMatterModal({
               conflict,
               description: description.trim() || `${client.trim()} – ${matterType}`,
             })}
-            className="h-8 px-3 rounded bg-[#F69139] text-white text-[13px] font-semibold disabled:opacity-40"
+            className="h-8 px-3 rounded bg-[#2563EB] text-white text-[13px] font-semibold disabled:opacity-40"
           >
             Open matter
           </button>

@@ -32,8 +32,8 @@ export default function ClientsPage() {
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: 'Total Clients', value: mockClients.length, icon: Users, color: '#0d1b5c' },
-            { label: 'Individual', value: mockClients.filter(c => c.type === 'Individual').length, icon: UserCheck, color: '#3253b7' },
+            { label: 'Total Clients', value: mockClients.length, icon: Users, color: '#0F172A' },
+            { label: 'Individual', value: mockClients.filter(c => c.type === 'Individual').length, icon: UserCheck, color: '#2563EB' },
             { label: 'Business', value: mockClients.filter(c => c.type === 'Business').length, icon: Building2, color: '#10b981' },
             { label: 'AML Pending', value: mockClients.filter(c => c.amlStatus !== 'Verified').length, icon: AlertCircle, color: '#f59e0b' },
           ].map((s, i) => (
@@ -101,7 +101,7 @@ export default function ClientsPage() {
                     <tr key={client.id} className="hover:bg-gray-50/70 transition-colors">
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0" style={{ background: '#0d1b5c' }}>
+                          <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0" style={{ background: '#0F172A' }}>
                             {getInitials(client.name)}
                           </div>
                           <div>
@@ -155,7 +155,7 @@ export default function ClientsPage() {
           {selected && (
             <div className="p-6 space-y-6">
               <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-full flex items-center justify-center text-white text-lg font-bold" style={{ background: '#0d1b5c' }}>
+                <div className="w-14 h-14 rounded-full flex items-center justify-center text-white text-lg font-bold" style={{ background: '#0F172A' }}>
                   {getInitials(selected.name)}
                 </div>
                 <div>

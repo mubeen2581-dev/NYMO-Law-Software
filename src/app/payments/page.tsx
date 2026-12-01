@@ -24,7 +24,7 @@ export default function PaymentsPage() {
             { label: 'Received This Month', value: formatCurrency(7570), icon: CheckCircle, color: '#10b981' },
             { label: 'Pending Payments', value: formatCurrency(2520), icon: Clock, color: '#f59e0b' },
             { label: 'Failed Transactions', value: '1', icon: XCircle, color: '#ef4444' },
-            { label: 'Total Transactions', value: payments.length, icon: CreditCard, color: '#0d1b5c' },
+            { label: 'Total Transactions', value: payments.length, icon: CreditCard, color: '#0F172A' },
           ].map((s, i) => (
             <div key={i} className="bg-white rounded-xl border border-gray-200 p-4">
               <div className="w-9 h-9 rounded-lg flex items-center justify-center mb-3" style={{ background: s.color + '15' }}>

@@ -50,12 +50,12 @@ export function TopNavbar({
   const [profile, setProfile] = useState(false)
 
   return (
-    <header className="h-12 shrink-0 bg-[#1E365E] text-white flex items-center gap-3 px-3 relative z-40">
+    <header className="h-12 shrink-0 bg-[#0F172A] text-white flex items-center gap-3 px-3 relative z-40">
       <button aria-label="Menu" onClick={() => { setMenu(v => !v); setNotes(false); setProfile(false) }} className="p-1.5 rounded hover:bg-white/10">
         <Menu size={18} />
       </button>
       <div className="flex items-center gap-2 pr-2">
-        <span className="w-7 h-7 rounded bg-[#F69139] flex items-center justify-center">
+        <span className="w-7 h-7 rounded bg-[#2563EB] flex items-center justify-center">
           <Scale size={15} />
         </span>
         <span className="font-semibold tracking-wide text-[15px]">NYMO</span>
@@ -96,7 +96,7 @@ export function TopNavbar({
         </button>
         <button aria-label="Notifications" onClick={() => { setNotes(v => !v); setMenu(false); setProfile(false) }} className="p-1.5 rounded hover:bg-white/10 relative">
           <Bell size={16} />
-          <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-[#F69139]" />
+          <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-[#2563EB]" />
         </button>
         <button
           aria-label="Account menu"
@@ -114,7 +114,7 @@ export function TopNavbar({
           </div>
           <button
             onClick={() => { signOut(); router.push('/') }}
-            className="w-full flex items-center gap-2 px-3 py-2 text-[13px] text-left hover:bg-[#F4F6F9]"
+            className="w-full flex items-center gap-2 px-3 py-2 text-[13px] text-left hover:bg-[#F8FAFC]"
           >
             <LogOut size={14} /> Sign out
           </button>
@@ -123,7 +123,7 @@ export function TopNavbar({
       {menu && (
         <div className="absolute top-12 left-2 w-56 max-h-[70vh] overflow-auto bg-white text-gray-800 rounded-md border border-[#E2E8F0] shadow-lg py-1 z-50">
           {links.map(l => (
-            <Link key={l.href} href={l.href} className="block px-3 py-1.5 text-[13px] hover:bg-[#F4F6F9]" onClick={() => setMenu(false)}>
+            <Link key={l.href} href={l.href} className="block px-3 py-1.5 text-[13px] hover:bg-[#F8FAFC]" onClick={() => setMenu(false)}>
               {l.label}
             </Link>
           ))}

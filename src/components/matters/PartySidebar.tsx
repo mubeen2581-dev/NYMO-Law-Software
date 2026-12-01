@@ -27,21 +27,21 @@ export function PartySidebar({ matter, onOpenParty }: { matter: LegalMatter; onO
         const people = matter.parties.filter(p => p.role === role)
         return (
           <section key={role} className="border-t border-[#E2E8F0]">
-            <button onClick={() => toggle(role)} className="w-full flex items-center justify-between px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 hover:bg-[#F4F6F9]">
+            <button onClick={() => toggle(role)} className="w-full flex items-center justify-between px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 hover:bg-[#F8FAFC]">
               {role}
               <ChevronDown size={12} className={open[role] ? '' : '-rotate-90'} />
             </button>
             {open[role] && people.map(p => (
-              <button key={p.id} onClick={() => onOpenParty(p)} className="w-full text-left px-3 py-1.5 hover:bg-[#F4F6F9]">
+              <button key={p.id} onClick={() => onOpenParty(p)} className="w-full text-left px-3 py-1.5 hover:bg-[#F8FAFC]">
                 <div className="text-[11px] text-slate-400">{p.detail}</div>
-                <div className="text-[13px] text-[#1E365E] font-medium">{p.name}</div>
+                <div className="text-[13px] text-[#0F172A] font-medium">{p.name}</div>
               </button>
             ))}
           </section>
         )
       })}
       <section className="border-t border-[#E2E8F0]">
-        <button onClick={() => toggle('Critical Dates')} className="w-full flex items-center justify-between px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 hover:bg-[#F4F6F9]">
+        <button onClick={() => toggle('Critical Dates')} className="w-full flex items-center justify-between px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 hover:bg-[#F8FAFC]">
           Critical Dates
           <ChevronDown size={12} className={open['Critical Dates'] ? '' : '-rotate-90'} />
         </button>
@@ -53,7 +53,7 @@ export function PartySidebar({ matter, onOpenParty }: { matter: LegalMatter; onO
         ))}
       </section>
       <section className="border-t border-[#E2E8F0]">
-        <button onClick={() => toggle('Matter Info')} className="w-full flex items-center justify-between px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 hover:bg-[#F4F6F9]">
+        <button onClick={() => toggle('Matter Info')} className="w-full flex items-center justify-between px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 hover:bg-[#F8FAFC]">
           Matter Info
           <ChevronDown size={12} className={open['Matter Info'] ? '' : '-rotate-90'} />
         </button>

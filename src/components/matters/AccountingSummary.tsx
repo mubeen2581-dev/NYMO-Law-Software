@@ -22,12 +22,12 @@ export function AccountingSummary({
   ]
 
   return (
-    <div className="flex-1 min-h-0 overflow-auto bg-[#F4F6F9] p-4">
+    <div className="flex-1 min-h-0 overflow-auto bg-[#F8FAFC] p-4">
       <div className="grid grid-cols-4 gap-3 mb-4">
         {cards.map(card => (
           <div key={card.label} className="bg-white border border-[#E2E8F0] rounded-md px-3 py-2.5">
             <div className="text-[11px] uppercase tracking-wide text-slate-500">{card.label}</div>
-            <div className="text-[18px] font-semibold text-[#1E365E] mt-1">{formatCurrency(card.value)}</div>
+            <div className="text-[18px] font-semibold text-[#0F172A] mt-1">{formatCurrency(card.value)}</div>
           </div>
         ))}
       </div>
@@ -37,12 +37,12 @@ export function AccountingSummary({
             <button
               key={id}
               onClick={() => onTab(id)}
-              className={`px-3 py-2 text-[13px] border-b-2 -mb-px ${tab === id ? 'border-[#1E365E] text-[#1E365E] font-semibold' : 'border-transparent text-slate-500'}`}
+              className={`px-3 py-2 text-[13px] border-b-2 -mb-px ${tab === id ? 'border-[#0F172A] text-[#0F172A] font-semibold' : 'border-transparent text-slate-500'}`}
             >
               {label}
             </button>
           ))}
-          <button onClick={onRecord} className="ml-auto my-1.5 h-7 px-2.5 rounded bg-[#F69139] text-white text-[12px] font-semibold">
+          <button onClick={onRecord} className="ml-auto my-1.5 h-7 px-2.5 rounded bg-[#2563EB] text-white text-[12px] font-semibold">
             + Record Time
           </button>
         </div>
@@ -80,7 +80,7 @@ export function AccountingSummary({
             <tbody>
               {matter.invoices.map(row => (
                 <tr key={row.id} className="border-t border-[#E2E8F0]">
-                  <td className="px-3 py-1.5 font-medium text-[#1E365E]">{row.number}</td>
+                  <td className="px-3 py-1.5 font-medium text-[#0F172A]">{row.number}</td>
                   <td className="px-3 py-1.5">{formatShort(row.date)}</td>
                   <td className="px-3 py-1.5">{row.description}</td>
                   <td className="px-3 py-1.5">{formatCurrency(row.amount)}</td>

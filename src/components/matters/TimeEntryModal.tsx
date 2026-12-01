@@ -36,14 +36,14 @@ export function TimeEntryModal({
     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-6" onClick={onClose}>
       <div className="bg-white w-full max-w-md rounded-md border border-[#E2E8F0] shadow-xl" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between px-4 py-2.5 border-b border-[#E2E8F0]">
-          <h2 className="text-[15px] font-semibold text-[#1E365E]">Time entry · {matterNo}</h2>
+          <h2 className="text-[15px] font-semibold text-[#0F172A]">Time entry · {matterNo}</h2>
           <button aria-label="Close time entry" onClick={onClose}><X size={16} /></button>
         </div>
         <div className="p-4 space-y-3 text-[13px]">
-          <div className="flex items-center justify-between bg-[#F4F6F9] rounded px-3 py-2">
+          <div className="flex items-center justify-between bg-[#F8FAFC] rounded px-3 py-2">
             <div>
               <div className="text-[11px] uppercase text-slate-500">Timer</div>
-              <div className="font-mono text-[18px] text-[#1E365E]">{clock}</div>
+              <div className="font-mono text-[18px] text-[#0F172A]">{clock}</div>
             </div>
             <button
               onClick={() => {
@@ -55,7 +55,7 @@ export function TimeEntryModal({
                   setRunning(true)
                 }
               }}
-              className={`h-8 px-3 rounded text-white text-[12px] font-semibold ${running ? 'bg-red-600' : 'bg-[#F69139]'}`}
+              className={`h-8 px-3 rounded text-white text-[12px] font-semibold ${running ? 'bg-red-600' : 'bg-[#2563EB]'}`}
             >
               {running ? 'Stop' : 'Start'}
             </button>
@@ -81,7 +81,7 @@ export function TimeEntryModal({
           <button
             disabled={!description.trim() || duration <= 0}
             onClick={() => onSave({ activity: code.label, description: description.trim(), hours: Math.round(duration * 100) / 100, rate: code.rate })}
-            className="h-8 px-3 rounded bg-[#F69139] text-white text-[13px] font-semibold disabled:opacity-40"
+            className="h-8 px-3 rounded bg-[#2563EB] text-white text-[13px] font-semibold disabled:opacity-40"
           >
             Save time
           </button>

@@ -25,8 +25,8 @@ const solicitorData = [
 ]
 
 const practiceAreaData = [
-  { area: 'Criminal', cases: 12, revenue: 48000, avgValue: 4000, color: '#3253b7' },
-  { area: 'Family', cases: 9, revenue: 54000, avgValue: 6000, color: '#d4a822' },
+  { area: 'Criminal', cases: 12, revenue: 48000, avgValue: 4000, color: '#2563EB' },
+  { area: 'Family', cases: 9, revenue: 54000, avgValue: 6000, color: '#2563EB' },
   { area: 'Conveyancing', cases: 11, revenue: 22000, avgValue: 2000, color: '#10b981' },
   { area: 'Immigration', cases: 7, revenue: 26600, avgValue: 3800, color: '#f59e0b' },
   { area: 'Employment', cases: 5, revenue: 27500, avgValue: 5500, color: '#6366f1' },
@@ -60,8 +60,8 @@ export default function ReportsPage() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
             { label: 'Total Revenue (YTD)', value: formatCurrency(230680), change: '+18%', icon: TrendingUp, color: '#10b981' },
-            { label: 'Total Cases Opened', value: '64', change: '+12', icon: BarChart3, color: '#0d1b5c' },
-            { label: 'Legal Aid Claims', value: '12', change: '£14,840 value', icon: Scale, color: '#3253b7' },
+            { label: 'Total Cases Opened', value: '64', change: '+12', icon: BarChart3, color: '#0F172A' },
+            { label: 'Legal Aid Claims', value: '12', change: '£14,840 value', icon: Scale, color: '#2563EB' },
             { label: 'Outstanding Invoices', value: formatCurrency(18450), change: '18 invoices', icon: Receipt, color: '#f59e0b' },
           ].map((s, i) => (
             <div key={i} className="bg-white rounded-xl border border-gray-200 p-4">
@@ -83,7 +83,7 @@ export default function ReportsPage() {
             <div className="flex items-center justify-between">
               <CardTitle>Revenue, Costs & Profit</CardTitle>
               <div className="flex gap-3 text-xs">
-                <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded bg-navy-900" style={{ background: '#0d1b5c' }}></div>Revenue</div>
+                <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded bg-navy-900" style={{ background: '#0F172A' }}></div>Revenue</div>
                 <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded bg-red-400"></div>Costs</div>
                 <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded bg-green-500"></div>Profit</div>
               </div>
@@ -96,7 +96,7 @@ export default function ReportsPage() {
                 <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 12, fill: '#9ca3af' }} axisLine={false} tickLine={false} tickFormatter={v => `£${(v/1000).toFixed(0)}k`} />
                 <Tooltip formatter={(v: number) => [formatCurrency(v), '']} contentStyle={{ borderRadius: '8px', fontSize: '12px' }} />
-                <Bar dataKey="revenue" name="Revenue" fill="#0d1b5c" radius={[4,4,0,0]} />
+                <Bar dataKey="revenue" name="Revenue" fill="#0F172A" radius={[4,4,0,0]} />
                 <Bar dataKey="costs" name="Costs" fill="#fca5a5" radius={[4,4,0,0]} />
                 <Bar dataKey="profit" name="Profit" fill="#10b981" radius={[4,4,0,0]} />
               </BarChart>
@@ -123,7 +123,7 @@ export default function ReportsPage() {
                     <tr key={i} className="hover:bg-gray-50/70">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold" style={{ background: '#0d1b5c' }}>
+                          <div className="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold" style={{ background: '#0F172A' }}>
                             {s.name.split(' ').map(n => n[0]).join('')}
                           </div>
                           <span className="text-sm font-medium text-gray-900">{s.name}</span>

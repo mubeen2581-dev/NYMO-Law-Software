@@ -58,8 +58,8 @@ export default function DocumentsPage() {
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: 'Total Documents', value: '482', icon: FileText, color: '#0d1b5c' },
-            { label: 'Templates Available', value: '395', icon: File, color: '#3253b7' },
+            { label: 'Total Documents', value: '482', icon: FileText, color: '#0F172A' },
+            { label: 'Templates Available', value: '395', icon: File, color: '#2563EB' },
             { label: 'Pending Signatures', value: '3', icon: PenLine, color: '#f59e0b' },
             { label: 'Shared with Clients', value: '12', icon: Share2, color: '#10b981' },
           ].map((s, i) => (

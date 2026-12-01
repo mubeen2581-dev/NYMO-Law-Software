@@ -29,7 +29,7 @@ export default function BillingPage() {
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: 'Total Invoiced (Month)', value: formatCurrency(mockInvoices.reduce((s, i) => s + i.total, 0)), icon: Receipt, color: '#0d1b5c' },
+            { label: 'Total Invoiced (Month)', value: formatCurrency(mockInvoices.reduce((s, i) => s + i.total, 0)), icon: Receipt, color: '#0F172A' },
             { label: 'Outstanding', value: formatCurrency(totals.outstanding), icon: DollarSign, color: '#f59e0b' },
             { label: 'Overdue', value: formatCurrency(totals.overdue), icon: AlertCircle, color: '#ef4444' },
             { label: 'Paid', value: formatCurrency(totals.paid), icon: CheckCircle, color: '#10b981' },
@@ -106,7 +106,7 @@ export default function BillingPage() {
               <div className="flex items-start justify-between mb-6">
                 <div>
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: '#0d1b5c' }}>
+                    <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: '#0F172A' }}>
                       <Receipt size={18} className="text-white" />
                     </div>
                     <div>

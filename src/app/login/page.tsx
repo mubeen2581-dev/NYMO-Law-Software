@@ -35,10 +35,10 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#1E365E] relative overflow-hidden" style={{ fontFamily: 'Inter, Segoe UI, sans-serif' }}>
+    <div className="min-h-screen bg-[#0F172A] relative overflow-hidden" style={{ fontFamily: 'Inter, Segoe UI, sans-serif' }}>
       <div className="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full border border-white/10" />
       <div className="pointer-events-none absolute bottom-0 right-0 w-[420px] h-[420px] rounded-full border border-white/10" />
-      <div className="pointer-events-none absolute top-1/3 right-1/4 w-40 h-40 rounded-full border border-[#2B6CB0]/40" />
+      <div className="pointer-events-none absolute top-1/3 right-1/4 w-40 h-40 rounded-full border border-[#2563EB]/40" />
 
       <Link href="/" className="absolute top-5 left-5 z-10 inline-flex items-center gap-1.5 text-[13px] text-white/80 hover:text-white">
         <ArrowLeft size={14} /> Back to Home
@@ -47,10 +47,10 @@ export default function LoginPage() {
       <div className="min-h-screen flex items-center justify-center px-4 py-16">
         <div className="w-full max-w-[420px] bg-white rounded-lg shadow-2xl px-7 py-7">
           <div className="flex flex-col items-center text-center mb-6">
-            <span className="w-11 h-11 rounded-md bg-[#F69139] flex items-center justify-center mb-3">
+            <span className="w-11 h-11 rounded-md bg-[#2563EB] flex items-center justify-center mb-3">
               <Scale size={22} className="text-white" />
             </span>
-            <h1 className="text-[22px] font-semibold text-[#1E365E]">Sign in</h1>
+            <h1 className="text-[22px] font-semibold text-[#0F172A]">Sign in</h1>
             <p className="text-[13px] text-slate-500 mt-1">Enter your firm credentials to access your workspace</p>
           </div>
 
@@ -64,7 +64,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={e => setEmail(e.target.value)}
                   placeholder="Username / Email"
-                  className="w-full h-10 pl-9 pr-3 text-[13px] border border-[#CBD5E1] rounded outline-none focus:border-[#1E365E]"
+                  className="w-full h-10 pl-9 pr-3 text-[13px] border border-[#CBD5E1] rounded outline-none focus:border-[#0F172A]"
                 />
               </span>
             </label>
@@ -78,7 +78,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   placeholder="Password"
-                  className="w-full h-10 pl-9 pr-10 text-[13px] border border-[#CBD5E1] rounded outline-none focus:border-[#1E365E]"
+                  className="w-full h-10 pl-9 pr-10 text-[13px] border border-[#CBD5E1] rounded outline-none focus:border-[#0F172A]"
                 />
                 <button type="button" aria-label={showPass ? 'Hide password' : 'Show password'} onClick={() => setShowPass(v => !v)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
                   {showPass ? <EyeOff size={15} /> : <Eye size={15} />}
@@ -91,17 +91,17 @@ export default function LoginPage() {
                 <input type="checkbox" checked={keep} onChange={e => setKeep(e.target.checked)} />
                 Keep me signed in
               </label>
-              <button type="button" onClick={() => setResetNote('A reset link will be sent to your firm email.')} className="text-[#2B6CB0] hover:underline">
+              <button type="button" onClick={() => setResetNote('A reset link will be sent to your firm email.')} className="text-[#2563EB] hover:underline">
                 Forgot password?
               </button>
             </div>
-            {resetNote && <p className="text-[12px] text-[#2B6CB0]">{resetNote}</p>}
+            {resetNote && <p className="text-[12px] text-[#2563EB]">{resetNote}</p>}
             {error && <p className="text-[12px] text-red-600">{error}</p>}
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-10 rounded bg-[#1E365E] hover:bg-[#F69139] text-white text-[13px] font-bold tracking-wide disabled:opacity-70"
+              className="w-full h-10 rounded bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[13px] font-bold tracking-wide disabled:opacity-70"
             >
               {loading ? 'SIGNING IN' : 'SIGN IN'}
             </button>
@@ -116,7 +116,7 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={() => enter(DEMO_EMAIL)}
-            className="w-full h-10 rounded border border-[#CBD5E1] text-[13px] font-semibold text-[#1E365E] flex items-center justify-center gap-2 hover:bg-[#F4F6F9]"
+            className="w-full h-10 rounded border border-[#CBD5E1] text-[13px] font-semibold text-[#0F172A] flex items-center justify-center gap-2 hover:bg-[#F8FAFC]"
           >
             <MicrosoftMark />
             Sign in with Microsoft
@@ -125,7 +125,7 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={() => { setEmail(DEMO_EMAIL); setPassword(DEMO_PASSWORD); setError('') }}
-            className="mt-4 w-full text-center text-[12px] text-[#2B6CB0] hover:underline"
+            className="mt-4 w-full text-center text-[12px] text-[#2563EB] hover:underline"
           >
             Fill Demo Attorney Credentials
           </button>

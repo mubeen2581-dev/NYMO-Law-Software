@@ -56,7 +56,7 @@ export default function CalendarPage() {
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: 'Upcoming Events', value: upcoming.length, icon: Calendar, color: '#0d1b5c' },
+            { label: 'Upcoming Events', value: upcoming.length, icon: Calendar, color: '#0F172A' },
             { label: 'Court Hearings', value: events.filter(e => e.type.includes('Hearing') || e.type === 'Court Hearing').length, icon: Gavel, color: '#6366f1' },
             { label: 'Urgent / Deadlines', value: urgent.length, icon: AlertCircle, color: '#ef4444' },
             { label: 'Outstanding Tasks', value: tasks.filter(t => t.status !== 'Complete').length, icon: CheckSquare, color: '#f59e0b' },
@@ -92,8 +92,8 @@ export default function CalendarPage() {
             {upcoming.map(event => (
               <div key={event.id} className={`bg-white rounded-xl p-4 border border-gray-200 hover:shadow-sm transition-all ${event.urgent ? 'ring-1 ring-red-200' : ''}`}>
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl flex flex-col items-center justify-center bg-navy-50 flex-shrink-0" style={{ background: '#0d1b5c0d' }}>
-                    <div className="text-lg font-bold text-navy-900" style={{ color: '#0d1b5c' }}>
+                  <div className="w-12 h-12 rounded-xl flex flex-col items-center justify-center bg-navy-50 flex-shrink-0" style={{ background: '#0F172A0d' }}>
+                    <div className="text-lg font-bold text-navy-900" style={{ color: '#0F172A' }}>
                       {new Date(event.date).getDate()}
                     </div>
                     <div className="text-xs text-gray-400">

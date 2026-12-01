@@ -7,6 +7,7 @@ import {
 } from 'recharts'
 import { FileText, Mail, Receipt } from 'lucide-react'
 import { TopNavbar } from '@/components/matters/TopNavbar'
+import { Sidebar } from '@/components/layout/Sidebar'
 import { formatCurrency } from '@/lib/utils'
 import {
   DASH_AREAS, DASH_RANGES, DASH_STAFF, getDashboard,
@@ -35,18 +36,20 @@ export function FirmDashboard() {
   const invoices = debtBucket ? data.invoices.filter(i => i.bucket === debtBucket) : data.invoices
 
   return (
-    <div className="h-screen flex flex-col bg-[#F4F6F9] text-gray-800 overflow-hidden" style={{ fontFamily: 'Inter, Segoe UI, sans-serif' }}>
+    <div className="h-screen flex bg-[#F8FAFC] text-gray-800 overflow-hidden" style={{ fontFamily: 'Inter, Segoe UI, sans-serif' }}>
+      <Sidebar />
+      <div className="flex-1 min-w-0 flex flex-col">
       <TopNavbar query={query} onQuery={setQuery} onCreate={() => router.push('/cases?new=1')} />
       <div className="flex-1 min-h-0 overflow-auto">
         <div className="px-4 py-3 flex flex-wrap items-center gap-3">
           <div>
-            <h1 className="text-[16px] font-semibold text-[#1E365E]">Firm & Practice Dashboard</h1>
+            <h1 className="text-[16px] font-semibold text-[#0F172A]">Firm & Practice Dashboard</h1>
             <div className="flex gap-1 mt-1">
               {VIEWS.map(v => (
                 <button
                   key={v}
                   onClick={() => setView(v)}
-                  className={`px-2.5 h-7 rounded text-[12px] ${view === v ? 'bg-[#1E365E] text-white' : 'bg-white border border-[#E2E8F0] text-slate-600'}`}
+                  className={`px-2.5 h-7 rounded text-[12px] ${view === v ? 'bg-[#0F172A] text-white' : 'bg-white border border-[#E2E8F0] text-slate-600'}`}
                 >
                   {v}
                 </button>
@@ -72,6 +75,7 @@ export function FirmDashboard() {
           {view === 'Financial & WIP' && <Financial data={data} onOpen={openMatter} debtBucket={debtBucket} setDebtBucket={setDebtBucket} invoices={invoices} />}
           {view === 'Matter Analytics' && <Analytics data={data} onOpen={openMatter} />}
         </div>
+      </div>
       </div>
     </div>
   )
@@ -145,7 +149,7 @@ function Financial({
       </div>
       <Card title="Fees — current period vs last year">
         <table className="w-full text-[12px]">
-          <thead className="text-left text-[11px] uppercase text-white bg-[#1E365E]">
+          <thead className="text-left text-[11px] uppercase text-white bg-[#0F172A]">
             <tr>
               {['', 'Fees billed', 'Last year', 'Variance', 'Fees collected', 'Last year'].map(h => (
                 <th key={h || 'm'} className="px-3 py-1.5 font-medium">{h}</th>
@@ -155,7 +159,7 @@ function Financial({
           <tbody>
             {data.yearRows.map(row => (
               <tr key={row.label} className="border-b border-[#E2E8F0]">
-                <td className="px-3 py-1.5 font-medium text-[#1E365E]">{row.label}</td>
+                <td className="px-3 py-1.5 font-medium text-[#0F172A]">{row.label}</td>
                 <td className="px-3 py-1.5">{formatCurrency(row.feesBilled)}</td>
                 <td className="px-3 py-1.5 text-slate-500">{formatCurrency(row.lastYear)}</td>
                 <td className="px-3 py-1.5">{formatCurrency(row.feesBilled - row.lastYear)}</td>
@@ -182,7 +186,7 @@ function Analytics({ data, onOpen }: { data: DashboardSnapshot; onOpen: (id: str
                 <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} width={28} />
                 <Tooltip contentStyle={{ fontSize: 11 }} />
-                <Bar dataKey="opened" name="New matters" fill="#1E365E" radius={[2, 2, 0, 0]} />
+                <Bar dataKey="opened" name="New matters" fill="#0F172A" radius={[2, 2, 0, 0]} />
               </ComposedChart>
             </ResponsiveContainer>
           </div>
@@ -223,7 +227,7 @@ function Analytics({ data, onOpen }: { data: DashboardSnapshot; onOpen: (id: str
 function Card({ title, children, className = '' }: { title: string; children: React.ReactNode; className?: string }) {
   return (
     <section className={`bg-white border border-[#E2E8F0] rounded-md ${className}`}>
-      <header className="px-4 pt-3 pb-2 text-[13px] font-semibold text-[#1E365E]">{title}</header>
+      <header className="px-4 pt-3 pb-2 text-[13px] font-semibold text-[#0F172A]">{title}</header>
       <div className="px-4 pb-4">{children}</div>
     </section>
   )
@@ -234,11 +238,11 @@ function Kpi({ label, value, trend, foot, alert }: { label: string; value: strin
   return (
     <section className="bg-white border border-[#E2E8F0] rounded-md px-4 py-3">
       <div className="text-[12px] text-slate-500">{label}</div>
-      <div className="text-[22px] font-semibold text-[#1E365E] leading-tight mt-1">{value}</div>
+      <div className="text-[22px] font-semibold text-[#0F172A] leading-tight mt-1">{value}</div>
       <div className={`text-[11px] mt-1 ${up ? 'text-[#319795]' : 'text-[#ED8936]'}`}>
         {up ? '+' : ''}{trend.toFixed(1)}% vs last month
       </div>
-      <div className={`text-[11px] mt-2 ${alert ? 'text-[#F69139] font-medium' : 'text-slate-500'}`}>{foot}</div>
+      <div className={`text-[11px] mt-2 ${alert ? 'text-red-600 font-medium' : 'text-slate-500'}`}>{foot}</div>
     </section>
   )
 }
@@ -265,9 +269,9 @@ function FeesChart({ data }: { data: DashboardSnapshot }) {
           <YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} width={24} />
           <Tooltip contentStyle={{ fontSize: 11 }} formatter={(value: number, name: string) => name === 'New matters' ? value : formatCurrency(value)} />
           <Legend wrapperStyle={{ fontSize: 11 }} />
-          <Bar yAxisId="left" dataKey="billed" name="Fees billed" fill="#1E365E" radius={[2, 2, 0, 0]} />
+          <Bar yAxisId="left" dataKey="billed" name="Fees billed" fill="#0F172A" radius={[2, 2, 0, 0]} />
           <Bar yAxisId="left" dataKey="collected" name="Payments collected" fill="#319795" radius={[2, 2, 0, 0]} />
-          <Line yAxisId="right" dataKey="opened" name="New matters" stroke="#F69139" strokeWidth={2} dot={{ r: 3, fill: '#F69139' }} />
+          <Line yAxisId="right" dataKey="opened" name="New matters" stroke="#2563EB" strokeWidth={2} dot={{ r: 3, fill: '#2563EB' }} />
         </ComposedChart>
       </ResponsiveContainer>
     </div>
@@ -276,7 +280,7 @@ function FeesChart({ data }: { data: DashboardSnapshot }) {
 
 function BillableDonut({ ratio }: { ratio: number }) {
   const slices = [
-    { name: 'Billable', value: ratio, color: '#1E365E' },
+    { name: 'Billable', value: ratio, color: '#0F172A' },
     { name: 'Non-billable', value: 100 - ratio, color: '#CBD5E1' },
   ]
   return (
@@ -290,11 +294,11 @@ function BillableDonut({ ratio }: { ratio: number }) {
         </PieChart>
       </ResponsiveContainer>
       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-        <div className="text-[22px] font-semibold text-[#1E365E]">{ratio}%</div>
+        <div className="text-[22px] font-semibold text-[#0F172A]">{ratio}%</div>
         <div className="text-[11px] text-slate-500">Billable</div>
       </div>
       <div className="absolute bottom-0 left-0 right-0 flex justify-center gap-4 text-[11px] text-slate-600">
-        <span className="flex items-center gap-1"><i className="w-2 h-2 rounded-sm bg-[#1E365E]" /> Billable</span>
+        <span className="flex items-center gap-1"><i className="w-2 h-2 rounded-sm bg-[#0F172A]" /> Billable</span>
         <span className="flex items-center gap-1"><i className="w-2 h-2 rounded-sm bg-[#CBD5E1]" /> Non-billable</span>
       </div>
     </div>
@@ -309,10 +313,10 @@ function WipBars({ buckets }: { buckets: DashboardSnapshot['wipAging'] }) {
         <div key={b.label}>
           <div className="flex justify-between text-[12px] mb-1">
             <span className="text-slate-600">{b.label}</span>
-            <span className="font-medium text-[#1E365E]">{formatCurrency(b.amount)}</span>
+            <span className="font-medium text-[#0F172A]">{formatCurrency(b.amount)}</span>
           </div>
-          <div className="h-2.5 bg-[#F4F6F9] rounded-sm overflow-hidden">
-            <div className="h-full rounded-sm" style={{ width: `${(b.amount / max) * 100}%`, background: b.label.startsWith('90') ? '#F69139' : '#2B6CB0' }} />
+          <div className="h-2.5 bg-[#F8FAFC] rounded-sm overflow-hidden">
+            <div className="h-full rounded-sm" style={{ width: `${(b.amount / max) * 100}%`, background: b.label.startsWith('90') ? '#DC2626' : '#2563EB' }} />
           </div>
         </div>
       ))}
@@ -335,16 +339,16 @@ function DebtorList({
         <button
           key={b.label}
           onClick={() => onPick(active === b.key ? null : b.key)}
-          className={`w-full flex items-center justify-between px-2 py-1.5 text-[12px] rounded ${active === b.key ? 'bg-[#FFF6EC]' : 'hover:bg-[#F4F6F9]'}`}
+          className={`w-full flex items-center justify-between px-2 py-1.5 text-[12px] rounded ${active === b.key ? 'bg-[#EFF6FF]' : 'hover:bg-[#F8FAFC]'}`}
         >
-          <span className={b.label.startsWith('90') ? 'text-[#F69139] font-medium' : 'text-slate-700'}>{b.label}</span>
-          <span className="font-medium text-[#1E365E]">{formatCurrency(b.amount)}</span>
+          <span className={b.label.startsWith('90') ? 'text-red-600 font-medium' : 'text-slate-700'}>{b.label}</span>
+          <span className="font-medium text-[#0F172A]">{formatCurrency(b.amount)}</span>
         </button>
       ))}
       <div className="mt-2 border-t border-[#E2E8F0] pt-2 space-y-1 max-h-28 overflow-auto">
         {invoices.map(inv => (
-          <button key={inv.id} onClick={() => onOpen(inv.matterId)} className="w-full text-left text-[11px] text-slate-600 hover:text-[#1E365E] flex justify-between gap-2">
-            <span><span className="font-medium text-[#1E365E]">{inv.matterNo}</span> {inv.number}</span>
+          <button key={inv.id} onClick={() => onOpen(inv.matterId)} className="w-full text-left text-[11px] text-slate-600 hover:text-[#0F172A] flex justify-between gap-2">
+            <span><span className="font-medium text-[#0F172A]">{inv.matterNo}</span> {inv.number}</span>
             <span>{formatCurrency(inv.amount)}</span>
           </button>
         ))}
@@ -362,8 +366,8 @@ function AreaBars({ areas }: { areas: DashboardSnapshot['areas'] }) {
             <span>{a.area}</span>
             <span className="text-slate-500">{a.count} · {a.share}%</span>
           </div>
-          <div className="h-2 bg-[#F4F6F9] rounded-sm overflow-hidden">
-            <div className="h-full bg-[#1E365E] rounded-sm" style={{ width: `${a.share}%` }} />
+          <div className="h-2 bg-[#F8FAFC] rounded-sm overflow-hidden">
+            <div className="h-full bg-[#0F172A] rounded-sm" style={{ width: `${a.share}%` }} />
           </div>
         </div>
       ))}
@@ -380,10 +384,10 @@ function ActivityFeed({ items, onOpen }: { items: ActivityItem[]; onOpen: (id: s
         const Icon = kindIcon[item.kind]
         return (
           <li key={item.id} className="flex items-center gap-2 py-1.5 text-[12px]">
-            <Icon size={14} className={item.kind === 'pdf' ? 'text-red-600' : item.kind === 'email' ? 'text-sky-600' : 'text-[#2B6CB0]'} />
-            <button onClick={() => onOpen(item.matterId)} className="font-semibold text-[#1E365E] hover:underline whitespace-nowrap">{item.matterNo}</button>
+            <Icon size={14} className={item.kind === 'pdf' ? 'text-red-600' : item.kind === 'email' ? 'text-sky-600' : 'text-[#2563EB]'} />
+            <button onClick={() => onOpen(item.matterId)} className="font-semibold text-[#0F172A] hover:underline whitespace-nowrap">{item.matterNo}</button>
             <span className="text-slate-700 truncate flex-1">{item.description}</span>
-            <span className="w-6 h-6 rounded-full bg-slate-100 text-[10px] font-semibold text-[#1E365E] flex items-center justify-center">{item.initials}</span>
+            <span className="w-6 h-6 rounded-full bg-slate-100 text-[10px] font-semibold text-[#0F172A] flex items-center justify-center">{item.initials}</span>
             <span className="text-[11px] text-slate-400 whitespace-nowrap">{item.time}</span>
           </li>
         )
@@ -401,8 +405,8 @@ function DateList({
   onOpen: (id: string) => void
 }) {
   const pill: Record<string, string> = {
-    'Due Today': 'bg-[#FFF1E4] text-[#F69139]',
-    Upcoming: 'bg-[#E7EEF8] text-[#1E365E]',
+    'Due Today': 'bg-amber-50 text-amber-700',
+    Upcoming: 'bg-[#EFF6FF] text-[#0F172A]',
     Overdue: 'bg-red-50 text-red-700',
   }
   return (
@@ -410,7 +414,7 @@ function DateList({
       {items.map(item => (
         <li key={item.id} className={`flex items-center gap-2 py-1.5 text-[12px] ${done.includes(item.id) ? 'opacity-50' : ''}`}>
           <input aria-label={`Complete ${item.title}`} type="checkbox" checked={done.includes(item.id)} onChange={() => onToggle(item.id)} />
-          <button onClick={() => onOpen(item.matterId)} className="font-semibold text-[#1E365E] hover:underline">{item.matterNo}</button>
+          <button onClick={() => onOpen(item.matterId)} className="font-semibold text-[#0F172A] hover:underline">{item.matterNo}</button>
           <span className={`flex-1 truncate ${done.includes(item.id) ? 'line-through' : ''}`}>{item.title}</span>
           <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded-full whitespace-nowrap ${pill[item.priority]}`}>{item.priority}</span>
         </li>

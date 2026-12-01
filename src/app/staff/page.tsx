@@ -36,8 +36,8 @@ export default function StaffPage() {
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: 'Total Staff', value: mockStaff.length, icon: Users, color: '#0d1b5c' },
-            { label: 'Solicitors', value: mockStaff.filter(s => s.role === 'Solicitor').length, icon: UserCheck, color: '#3253b7' },
+            { label: 'Total Staff', value: mockStaff.length, icon: Users, color: '#0F172A' },
+            { label: 'Solicitors', value: mockStaff.filter(s => s.role === 'Solicitor').length, icon: UserCheck, color: '#2563EB' },
             { label: 'Support Staff', value: mockStaff.filter(s => !['Solicitor', 'Firm Administrator'].includes(s.role)).length, icon: Users, color: '#10b981' },
             { label: 'Offices', value: 1, icon: Building2, color: '#f59e0b' },
           ].map((s, i) => (
@@ -75,7 +75,7 @@ export default function StaffPage() {
               <div className="divide-y divide-gray-50">
                 {mockStaff.map(staff => (
                   <div key={staff.id} className="flex items-center gap-4 px-6 py-4 hover:bg-gray-50/70 transition-colors">
-                    <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0" style={{ background: '#0d1b5c' }}>
+                    <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0" style={{ background: '#0F172A' }}>
                       {getInitials(staff.name)}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -161,9 +161,9 @@ export default function StaffPage() {
 
         {activeTab === 'offices' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div className="bg-white rounded-xl border-2 border-navy-200 p-5" style={{ borderColor: '#3253b715' }}>
+            <div className="bg-white rounded-xl border-2 border-navy-200 p-5" style={{ borderColor: '#2563EB15' }}>
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ background: '#0d1b5c' }}>
+                <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ background: '#0F172A' }}>
                   <Building2 size={18} className="text-white" />
                 </div>
                 <div>

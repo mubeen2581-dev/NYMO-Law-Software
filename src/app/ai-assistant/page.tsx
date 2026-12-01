@@ -119,7 +119,7 @@ export default function AIAssistantPage() {
         {/* Chat Area */}
         <Card className="flex-1 flex flex-col overflow-hidden">
           <div className="flex items-center gap-3 px-5 py-4 border-b border-gray-100 flex-shrink-0">
-            <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: '#0d1b5c' }}>
+            <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: '#0F172A' }}>
               <Bot size={18} className="text-white" />
             </div>
             <div>

@@ -125,7 +125,7 @@ export default function IntegrationsPage() {
             { label: 'Active Integrations', value: integrations.filter(i => i.status === 'Active').length, color: '#10b981', icon: CheckCircle },
             { label: 'In Development', value: integrations.filter(i => i.status === 'In Development').length, color: '#6366f1', icon: Zap },
             { label: 'Available to Connect', value: integrations.filter(i => i.status === 'Available').length, color: '#f59e0b', icon: Plug },
-            { label: 'Total Integrations', value: integrations.length, color: '#0d1b5c', icon: Plug },
+            { label: 'Total Integrations', value: integrations.length, color: '#0F172A', icon: Plug },
           ].map((s, i) => (
             <div key={i} className="bg-white rounded-xl border border-gray-200 p-4">
               <div className="w-9 h-9 rounded-lg flex items-center justify-center mb-3" style={{ background: s.color + '15' }}>
@@ -142,7 +142,7 @@ export default function IntegrationsPage() {
           {categories.map(cat => (
             <button key={cat} onClick={() => setCategory(cat)}
               className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${category === cat ? 'text-white' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'}`}
-              style={category === cat ? { background: '#0d1b5c' } : {}}>
+              style={category === cat ? { background: '#0F172A' } : {}}>
               {cat === 'all' ? 'All Integrations' : cat}
             </button>
           ))}

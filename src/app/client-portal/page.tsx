@@ -18,7 +18,7 @@ export default function ClientPortalPage() {
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: 'Portal Active Clients', value: '5', icon: Users, color: '#0d1b5c' },
+            { label: 'Portal Active Clients', value: '5', icon: Users, color: '#0F172A' },
             { label: 'Unread Messages', value: '3', icon: MessageSquare, color: '#f59e0b' },
             { label: 'Docs Awaiting Signature', value: '2', icon: FileText, color: '#6366f1' },
             { label: 'Pending Onboarding Forms', value: '1', icon: Clock, color: '#ef4444' },
@@ -170,7 +170,7 @@ export default function ClientPortalPage() {
                 { from: 'David Okafor', subject: 'Medical report – when can we expect an update?', time: '5d ago', unread: false },
               ].map((msg, i) => (
                 <div key={i} className={`flex items-start gap-4 p-4 rounded-xl border cursor-pointer hover:shadow-sm transition-all ${msg.unread ? 'bg-blue-50/50 border-blue-100' : 'bg-gray-50/30 border-gray-100'}`}>
-                  <div className="w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold bg-navy-900 flex-shrink-0" style={{ background: '#0d1b5c' }}>
+                  <div className="w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold bg-navy-900 flex-shrink-0" style={{ background: '#0F172A' }}>
                     {msg.from.split(' ').map(n => n[0]).join('').slice(0, 2)}
                   </div>
                   <div className="flex-1">

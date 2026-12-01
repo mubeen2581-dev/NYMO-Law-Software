@@ -14,6 +14,7 @@ import {
   type Party,
 } from '@/data/mockMatters'
 import { TopNavbar } from './TopNavbar'
+import { Sidebar } from '@/components/layout/Sidebar'
 import { MatterRibbon } from './MatterRibbon'
 import { PartySidebar } from './PartySidebar'
 import { CorrespondenceTable } from './CorrespondenceTable'
@@ -27,7 +28,7 @@ type WorkspaceTab = 'details' | 'accounting' | 'calendar'
 const LIST_FILTERS: ListFilter[] = ['All Matters', 'Open', 'Waiting for Draft Approval', 'Closed']
 
 const statusClass: Record<MatterStatus, string> = {
-  'In Progress': 'bg-[#E7EEF8] text-[#1E365E]',
+  'In Progress': 'bg-[#EFF6FF] text-[#0F172A]',
   'Waiting for Draft Approval': 'bg-[#FFF1E4] text-[#C56A12]',
   'Closed': 'bg-slate-100 text-slate-500',
   'Property Inspection': 'bg-amber-50 text-amber-800',
@@ -132,14 +133,16 @@ export function CasesApp() {
   }
 
   return (
-    <div className="h-screen flex flex-col bg-[#F4F6F9] text-gray-800 overflow-hidden" style={{ fontFamily: 'Inter, Segoe UI, sans-serif' }}>
+    <div className="h-screen flex bg-[#F8FAFC] text-gray-800 overflow-hidden" style={{ fontFamily: 'Inter, Segoe UI, sans-serif' }}>
+      <Sidebar />
+      <div className="flex-1 min-w-0 flex flex-col">
       <TopNavbar
         query={query}
         onQuery={setQuery}
         onCreate={() => setShowNew(true)}
         matterTitle={active ? `${active.matterNo} ${active.client}, ${active.description}` : undefined}
       />
-      {toast && <div className="px-4 py-1.5 text-[12px] bg-[#FFF6EC] text-[#1E365E] border-b border-[#F3D7B8]">{toast}</div>}
+      {toast && <div className="px-4 py-1.5 text-[12px] bg-[#EFF6FF] text-[#0F172A] border-b border-[#BFDBFE]">{toast}</div>}
 
       {!active ? (
         <MatterList
@@ -156,13 +159,13 @@ export function CasesApp() {
       ) : (
         <div className="flex-1 min-h-0 flex flex-col">
           <div className="shrink-0 bg-white border-b border-[#E2E8F0] px-3 h-10 flex items-center gap-3">
-            <button onClick={() => setActiveId(null)} className="flex items-center gap-1 text-[12px] text-[#1E365E] hover:underline">
+            <button onClick={() => setActiveId(null)} className="flex items-center gap-1 text-[12px] text-[#0F172A] hover:underline">
               <ChevronLeft size={14} /> Matters
             </button>
             <span className="text-slate-300">/</span>
-            <span className="text-[13px] font-semibold text-[#1E365E]">{active.matterNo}</span>
+            <span className="text-[13px] font-semibold text-[#0F172A]">{active.matterNo}</span>
             <span className="text-[13px] text-slate-700 truncate">{active.client}</span>
-            <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#E7EEF8] text-[#1E365E]">{active.matterType}</span>
+            <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#EFF6FF] text-[#0F172A]">{active.matterType}</span>
             <span className={`ml-auto text-[11px] px-2 py-0.5 rounded-full font-medium ${statusClass[active.status]}`}>{active.status}</span>
           </div>
           <MatterRibbon onAction={onRibbon} />
@@ -171,7 +174,7 @@ export function CasesApp() {
               <button
                 key={id}
                 onClick={() => setTab(id)}
-                className={`px-3 py-2 text-[13px] border-b-2 -mb-px ${tab === id ? 'border-[#1E365E] text-[#1E365E] font-semibold' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
+                className={`px-3 py-2 text-[13px] border-b-2 -mb-px ${tab === id ? 'border-[#0F172A] text-[#0F172A] font-semibold' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
               >
                 {label}
               </button>
@@ -201,7 +204,7 @@ export function CasesApp() {
                     </div>
                     <div className="p-3 text-[13px]">
                       <div className="text-[11px] uppercase text-slate-400">{preview.kind} · {preview.category}</div>
-                      <h3 className="font-semibold text-[#1E365E] mt-1">{preview.subject}</h3>
+                      <h3 className="font-semibold text-[#0F172A] mt-1">{preview.subject}</h3>
                       <p className="text-[12px] text-slate-600 mt-3">Filed by {preview.author} on {preview.date}. Status: {preview.status}.</p>
                       <p className="text-[12px] text-slate-600 mt-2">This is the matter copy stored against {active.matterNo}. Open it from the desktop app to edit the file.</p>
                     </div>
@@ -215,7 +218,7 @@ export function CasesApp() {
             {tab === 'calendar' && (
               <div className="flex-1 overflow-auto p-4 grid grid-cols-2 gap-3 content-start">
                 <section className="bg-white border border-[#E2E8F0] rounded-md">
-                  <div className="px-3 py-2 text-[12px] font-semibold text-[#1E365E] border-b border-[#E2E8F0]">Critical dates</div>
+                  <div className="px-3 py-2 text-[12px] font-semibold text-[#0F172A] border-b border-[#E2E8F0]">Critical dates</div>
                   {active.criticalDates.map(d => (
                     <div key={d.id} className="px-3 py-2 flex justify-between text-[13px] border-b border-[#E2E8F0] last:border-0">
                       <span>{d.label}</span>
@@ -224,12 +227,12 @@ export function CasesApp() {
                   ))}
                 </section>
                 <section className="bg-white border border-[#E2E8F0] rounded-md p-3">
-                  <div className="text-[12px] font-semibold text-[#1E365E] mb-2">Add a task</div>
+                  <div className="text-[12px] font-semibold text-[#0F172A] mb-2">Add a task</div>
                   <input aria-label="Task" value={calTask} onChange={e => setCalTask(e.target.value)} placeholder="Call client about exchange" className="w-full h-8 border border-[#E2E8F0] rounded px-2 text-[13px]" />
                   <button
                     disabled={!calTask.trim()}
                     onClick={() => { flash(`Task added to ${active.matterNo}: ${calTask.trim()}`); setCalTask('') }}
-                    className="mt-2 h-8 px-3 rounded bg-[#F69139] text-white text-[12px] font-semibold disabled:opacity-40"
+                    className="mt-2 h-8 px-3 rounded bg-[#2563EB] text-white text-[12px] font-semibold disabled:opacity-40"
                   >
                     Save task
                   </button>
@@ -313,6 +316,7 @@ export function CasesApp() {
           }}
         />
       )}
+      </div>
     </div>
   )
 }
@@ -333,12 +337,12 @@ function MatterList({
   return (
     <div className="flex-1 min-h-0 flex flex-col">
       <div className="shrink-0 bg-white border-b border-[#E2E8F0] px-3 py-2 flex flex-wrap items-center gap-2">
-        <button onClick={onNew} className="h-8 px-3 rounded bg-[#F69139] hover:bg-[#e07f28] text-white text-[13px] font-semibold">
+        <button onClick={onNew} className="h-8 px-3 rounded bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[13px] font-semibold">
           + New Matter
         </button>
         <div className="flex rounded border border-[#E2E8F0] overflow-hidden">
           {LIST_FILTERS.map(f => (
-            <button key={f} onClick={() => onFilter(f)} className={`px-2.5 h-8 text-[12px] ${filter === f ? 'bg-[#1E365E] text-white' : 'bg-white text-slate-600 hover:bg-[#F4F6F9]'}`}>
+            <button key={f} onClick={() => onFilter(f)} className={`px-2.5 h-8 text-[12px] ${filter === f ? 'bg-[#0F172A] text-white' : 'bg-white text-slate-600 hover:bg-[#F8FAFC]'}`}>
               {f}
             </button>
           ))}
@@ -364,8 +368,8 @@ function MatterList({
           </thead>
           <tbody>
             {rows.map(m => (
-              <tr key={m.id} onClick={() => onOpen(m.id)} className="border-b border-[#E2E8F0] hover:bg-[#F4F6F9] cursor-pointer">
-                <td className="px-3 py-1.5 font-medium text-[#1E365E] whitespace-nowrap">
+              <tr key={m.id} onClick={() => onOpen(m.id)} className="border-b border-[#E2E8F0] hover:bg-[#F8FAFC] cursor-pointer">
+                <td className="px-3 py-1.5 font-medium text-[#0F172A] whitespace-nowrap">
                   <button className="hover:underline" onClick={() => onOpen(m.id)}>{m.matterNo}</button>
                 </td>
                 <td className="px-3 py-1.5 whitespace-nowrap">{m.client}</td>
@@ -375,7 +379,7 @@ function MatterList({
                   <span className={`inline-block text-[11px] font-medium px-2 py-0.5 rounded-full whitespace-nowrap ${statusClass[m.status]}`}>{m.status}</span>
                 </td>
                 <td className="px-3 py-1.5">
-                  <span title={m.responsible} className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-100 text-[11px] font-semibold text-[#1E365E]">
+                  <span title={m.responsible} className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-100 text-[11px] font-semibold text-[#0F172A]">
                     {initials(m.responsible)}
                   </span>
                 </td>
@@ -398,7 +402,7 @@ function PartyDrawer({ party, onClose, onSave }: { party: Party; onClose: () => 
     <div className="fixed inset-0 z-50 bg-black/30 flex justify-end" onClick={onClose}>
       <div className="w-full max-w-sm h-full bg-white border-l border-[#E2E8F0] shadow-xl p-4" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-[15px] font-semibold text-[#1E365E]">{party.role}</h2>
+          <h2 className="text-[15px] font-semibold text-[#0F172A]">{party.role}</h2>
           <button aria-label="Close party" onClick={onClose}><X size={16} /></button>
         </div>
         <label className="block text-[12px] text-slate-500 mb-2">Name
@@ -413,7 +417,7 @@ function PartyDrawer({ party, onClose, onSave }: { party: Party; onClose: () => 
         <label className="block text-[12px] text-slate-500 mb-4">Phone
           <input aria-label="Party phone" value={draft.phone} onChange={e => setDraft({ ...draft, phone: e.target.value })} className="mt-1 w-full h-8 border border-[#E2E8F0] rounded px-2 text-[13px] text-gray-800" />
         </label>
-        <button onClick={() => onSave(draft)} className="h-8 px-3 rounded bg-[#F69139] text-white text-[13px] font-semibold">Save</button>
+        <button onClick={() => onSave(draft)} className="h-8 px-3 rounded bg-[#2563EB] text-white text-[13px] font-semibold">Save</button>
       </div>
     </div>
   )

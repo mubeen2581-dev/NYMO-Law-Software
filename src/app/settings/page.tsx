@@ -29,7 +29,7 @@ export default function SettingsPage() {
             {settingSections.map(section => (
               <button key={section.id} onClick={() => setActiveSection(section.id)}
                 className={`w-full flex items-center gap-3 px-4 py-3 text-sm text-left transition-colors border-b border-gray-50 last:border-0 ${activeSection === section.id ? 'bg-navy-50 text-navy-900 font-medium' : 'text-gray-600 hover:bg-gray-50'}`}
-                style={activeSection === section.id ? { background: '#0d1b5c0d', color: '#0d1b5c' } : {}}>
+                style={activeSection === section.id ? { background: '#0F172A0d', color: '#0F172A' } : {}}>
                 <section.icon size={15} className={activeSection === section.id ? '' : 'text-gray-400'} />
                 {section.label}
               </button>
