@@ -1,8 +1,8 @@
 {
-  "/clients/page": "app/clients/page.js",
-  "/calendar/page": "app/calendar/page.js",
+  "/billing/page": "app/billing/page.js",
+  "/login/page": "app/login/page.js",
   "/dashboard/page": "app/dashboard/page.js",
-  "/cases/page": "app/cases/page.js",
-  "/legal-aid/page": "app/legal-aid/page.js",
-  "/login/page": "app/login/page.js"
+  "/settings/page": "app/settings/page.js",
+  "/page": "app/page.js",
+  "/cases/page": "app/cases/page.js"
 }

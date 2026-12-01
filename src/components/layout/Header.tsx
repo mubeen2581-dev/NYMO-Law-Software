@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 const pageTitles: Record<string, { title: string; subtitle: string; action?: string }> = {
   '/dashboard': { title: 'Dashboard', subtitle: 'Welcome back, Sarah' },
   '/clients': { title: 'Clients', subtitle: 'Manage your client base', action: 'New Client' },
-  '/cases': { title: 'Cases & Matters', subtitle: 'All legal cases and matters', action: 'New Case' },
+  '/cases': { title: 'Cases & Matters', subtitle: 'Matter list', action: 'New Matter' },
   '/calendar': { title: 'Calendar & Tasks', subtitle: 'Appointments, hearings and tasks' },
   '/documents': { title: 'Documents', subtitle: 'Manage and generate documents', action: 'Upload Document' },
   '/ai-assistant': { title: 'AI Legal Assistant', subtitle: 'Powered by advanced AI' },
@@ -55,7 +55,16 @@ export function Header() {
 
       {/* Action button */}
       {page.action && (
-        <Button size="sm" variant="primary" className="flex-shrink-0">
+        <Button
+          size="sm"
+          variant="primary"
+          className="flex-shrink-0"
+          onClick={() => {
+            if (pathname === '/cases') {
+              window.dispatchEvent(new CustomEvent('nymo:new-matter'))
+            }
+          }}
+        >
           <Plus size={15} />
           {page.action}
         </Button>
