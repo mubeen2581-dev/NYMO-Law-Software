@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -24,6 +24,11 @@ const officeEntries = [
 
 export default function AccountsPage() {
   const [activeTab, setActiveTab] = useState<'client' | 'office' | 'reconcile'>('client')
+
+  useEffect(() => {
+    const tab = new URLSearchParams(window.location.search).get('tab')
+    if (tab === 'client' || tab === 'office' || tab === 'reconcile') setActiveTab(tab)
+  }, [])
   const [showTransfer, setShowTransfer] = useState(false)
 
   const totalClientBalance = 5150

@@ -1,3 +1,5 @@
+import { mockLegalAidCases } from '@/lib/mockData'
+
 export type DashRange = 'This Month' | 'Last Quarter' | 'Financial Year to Date'
 export type DashStaff = 'All Staff' | 'Sarah Johnson' | 'Andrew Johnson' | 'Sam Gibbs' | 'David Chen' | 'Priya Sharma'
 export type DashArea = 'All Areas' | 'Family Law' | 'Conveyancing' | 'Litigation' | 'Estates'
@@ -41,6 +43,10 @@ export interface CriticalItem {
   matterNo: string
   title: string
   priority: 'Due Today' | 'Upcoming' | 'Overdue'
+  kind: 'Hearing' | 'Deadline' | 'Task'
+  when: string
+  owner: string
+  urgent: boolean
 }
 
 export interface DebtorInvoice {
@@ -51,6 +57,30 @@ export interface DebtorInvoice {
   number: string
   bucket: string
   amount: number
+  owner: string
+}
+
+export interface ApprovalItem {
+  id: string
+  matterId: string
+  matterNo: string
+  title: string
+  owner: string
+}
+
+export interface DashAlert {
+  id: string
+  tone: 'urgent' | 'warn'
+  title: string
+  detail: string
+  href: string
+}
+
+export interface ClientAccountStatus {
+  lastReconciled: string
+  status: 'Reconciled' | 'In progress' | 'Discrepancy'
+  discrepancy: number
+  items: { id: string; label: string; amount: number }[]
 }
 
 export interface YearRow {
@@ -156,22 +186,96 @@ const ACTIVITY: ActivityItem[] = [
 ]
 
 const DATES: CriticalItem[] = [
-  { id: 'c1', matterId: 'm1', matterNo: 'AJ/060/24', title: 'Exchange — 78 Langham Road', priority: 'Due Today' },
-  { id: 'c2', matterId: 'm6', matterNo: '150018', title: 'Defence due — Johnston v Helix', priority: 'Overdue' },
-  { id: 'c3', matterId: 'm2', matterNo: 'SJ/014/26', title: 'Draft contract approval — Smith v Jones', priority: 'Upcoming' },
-  { id: 'c4', matterId: 'm3', matterNo: 'DC/088/25', title: 'IHT400 filing — Estate of Robert Vance', priority: 'Upcoming' },
-  { id: 'c5', matterId: 'm8', matterNo: '150024', title: 'Survey — 9 Orchard Close', priority: 'Due Today' },
-  { id: 'c6', matterId: 'm4', matterNo: 'PS/203/26', title: 'Lease engrossment — Apex Holdings', priority: 'Upcoming' },
+  { id: 'c1', matterId: 'm6', matterNo: '150018', title: 'CMC — Johnston v Helix', priority: 'Upcoming', kind: 'Hearing', when: '4 Dec 2026', owner: 'Sarah Johnson', urgent: true },
+  { id: 'c2', matterId: 'm2', matterNo: 'SJ/014/26', title: 'Draft contract due — Smith v Jones', priority: 'Upcoming', kind: 'Deadline', when: '4 Dec 2026', owner: 'Sarah Johnson', urgent: true },
+  { id: 'c3', matterId: 'm6', matterNo: '150018', title: 'Chase counsel on particulars', priority: 'Overdue', kind: 'Task', when: '28 Nov 2026', owner: 'Sarah Johnson', urgent: true },
+  { id: 'c4', matterId: 'm2', matterNo: 'SJ/014/26', title: 'Exchange target — 14 Maple Street', priority: 'Upcoming', kind: 'Deadline', when: '18 Dec 2026', owner: 'Sarah Johnson', urgent: false },
+  { id: 'c5', matterId: 'm1', matterNo: 'AJ/060/24', title: 'Exchange — 78 Langham Road', priority: 'Upcoming', kind: 'Hearing', when: '12 Dec 2026', owner: 'Andrew Johnson', urgent: false },
+  { id: 'c6', matterId: 'm3', matterNo: 'DC/088/25', title: 'IHT400 filing — Estate of Robert Vance', priority: 'Overdue', kind: 'Deadline', when: '20 Nov 2026', owner: 'David Chen', urgent: true },
+  { id: 'c7', matterId: 'm5', matterNo: '150017', title: 'FDA hearing — Penfold', priority: 'Upcoming', kind: 'Hearing', when: '9 Dec 2026', owner: 'David Chen', urgent: true },
+  { id: 'c8', matterId: 'm4', matterNo: 'PS/203/26', title: 'Lease engrossment — Apex Holdings', priority: 'Due Today', kind: 'Task', when: '2 Dec 2026', owner: 'Priya Sharma', urgent: true },
+  { id: 'c9', matterId: 'm8', matterNo: '150024', title: 'Survey — 9 Orchard Close', priority: 'Upcoming', kind: 'Deadline', when: '8 Dec 2026', owner: 'Sam Gibbs', urgent: true },
 ]
 
-const INVOICES: DebtorInvoice[] = [
-  { id: 'd1', matterId: 'm2', matterNo: 'SJ/014/26', client: 'Helen Smith', number: 'INV-24102', bucket: 'Current', amount: 900 },
-  { id: 'd2', matterId: 'm1', matterNo: 'AJ/060/24', client: 'Luca Austin', number: 'INV-24118', bucket: '30 Days', amount: 486 },
-  { id: 'd3', matterId: 'm5', matterNo: '150017', client: 'Anna Penfold', number: 'INV-23990', bucket: '60 Days', amount: 2400 },
-  { id: 'd4', matterId: 'm6', matterNo: '150018', client: 'Johnston Components Ltd', number: 'INV-24122', bucket: '90+ Days Overdue', amount: 6200 },
-  { id: 'd5', matterId: 'm5', matterNo: '150017', client: 'Anna Penfold', number: 'INV-23810', bucket: '90+ Days Overdue', amount: 1800 },
-  { id: 'd6', matterId: 'm8', matterNo: '150024', client: 'Nina Parks', number: 'INV-24155', bucket: 'Current', amount: 350 },
+export const APPROVALS: ApprovalItem[] = [
+  { id: 'ap1', matterId: 'm2', matterNo: 'SJ/014/26', title: 'Draft contract awaiting approval — Smith v Jones', owner: 'Sarah Johnson' },
 ]
+
+export const CLIENT_ACCOUNT: ClientAccountStatus = {
+  lastReconciled: '31 Oct 2026',
+  status: 'Discrepancy',
+  discrepancy: 125,
+  items: [
+    { id: 'ca1', label: 'Unallocated client receipt', amount: 125 },
+  ],
+}
+
+const INVOICES: DebtorInvoice[] = [
+  { id: 'd1', matterId: 'm2', matterNo: 'SJ/014/26', client: 'Helen Smith', number: 'INV-24102', bucket: 'Current', amount: 900, owner: 'Sarah Johnson' },
+  { id: 'd2', matterId: 'm1', matterNo: 'AJ/060/24', client: 'Luca Austin', number: 'INV-24118', bucket: '30 Days', amount: 486, owner: 'Andrew Johnson' },
+  { id: 'd3', matterId: 'm5', matterNo: '150017', client: 'Anna Penfold', number: 'INV-23990', bucket: '60 Days', amount: 2400, owner: 'David Chen' },
+  { id: 'd4', matterId: 'm6', matterNo: '150018', client: 'Johnston Components Ltd', number: 'INV-24122', bucket: '90+ Days Overdue', amount: 6200, owner: 'Sarah Johnson' },
+  { id: 'd5', matterId: 'm5', matterNo: '150017', client: 'Anna Penfold', number: 'INV-23810', bucket: '90+ Days Overdue', amount: 1800, owner: 'David Chen' },
+  { id: 'd6', matterId: 'm8', matterNo: '150024', client: 'Nina Parks', number: 'INV-24155', bucket: 'Current', amount: 350, owner: 'Sam Gibbs' },
+]
+
+export function scopeOf(staff: DashStaff): string | null {
+  return staff === 'All Staff' ? null : staff
+}
+
+export function getAlerts(staff: DashStaff): DashAlert[] {
+  const owner = scopeOf(staff)
+  const alerts: DashAlert[] = []
+  const fee = owner ? `&fee=${encodeURIComponent(owner)}` : ''
+  INVOICES.filter(inv => inv.bucket.startsWith('90') && (!owner || inv.owner === owner)).forEach(inv => {
+    alerts.push({
+      id: `inv-${inv.id}`,
+      tone: 'urgent',
+      title: 'Overdue invoice',
+      detail: `${inv.number} · ${inv.client} · ${inv.matterNo}`,
+      href: '/billing?status=overdue',
+    })
+  })
+  DATES.filter(item => item.priority === 'Overdue' && (!owner || item.owner === owner)).forEach(item => {
+    alerts.push({
+      id: `due-${item.id}`,
+      tone: 'urgent',
+      title: 'Missed deadline',
+      detail: `${item.matterNo} · ${item.title}`,
+      href: `/calendar?focus=overdue${fee}`,
+    })
+  })
+  APPROVALS.filter(item => !owner || item.owner === owner).forEach(item => {
+    alerts.push({
+      id: item.id,
+      tone: 'warn',
+      title: 'Outstanding approval',
+      detail: `${item.matterNo} · ${item.title}`,
+      href: `/cases?approval=1${fee}`,
+    })
+  })
+  mockLegalAidCases.filter(claim => claim.claimStatus === 'Rejected' && (!owner || claim.solicitor === owner)).forEach(claim => {
+    alerts.push({
+      id: `la-${claim.id}`,
+      tone: 'urgent',
+      title: 'Legal aid claim rejected',
+      detail: `${claim.caseRef} · ${claim.client}`,
+      href: `/legal-aid?status=rejected${fee}`,
+    })
+  })
+  return alerts
+}
+
+export function legalAidSummary(staff: DashStaff) {
+  const owner = scopeOf(staff)
+  const rows = mockLegalAidCases.filter(claim => !owner || claim.solicitor === owner)
+  return {
+    awaiting: rows.filter(claim => claim.claimStatus === 'Pending' || claim.claimStatus === 'Draft').length,
+    submitted: rows.filter(claim => claim.claimStatus === 'Submitted').length,
+    rejected: rows.filter(claim => claim.claimStatus === 'Rejected').length,
+    outstanding: rows.reduce((sum, claim) => sum + (claim.paymentOutstanding || 0), 0),
+  }
+}
 
 function money(n: number) {
   return Math.round(n)
@@ -228,6 +332,8 @@ export function getDashboard(range: DashRange, staff: DashStaff, area: DashArea)
     'Priya Sharma': 'PS',
   }
   const activity = ACTIVITY.filter(item => staff === 'All Staff' || item.initials === staffInitial[staff])
+  const dates = DATES.filter(item => staff === 'All Staff' || item.owner === staff)
+  const invoices = INVOICES.filter(inv => staff === 'All Staff' || inv.owner === staff)
 
   return {
     activeMatters,
@@ -247,9 +353,9 @@ export function getDashboard(range: DashRange, staff: DashStaff, area: DashArea)
     wipAging: wipParts.map(p => ({ label: p.label, key: p.key, amount: money(wip * p.share) })),
     debtorAging: debtParts.map(p => ({ label: p.label, key: p.key, amount: money(debtors * p.share) })),
     areas: areaShares,
-    activity: activity.length ? activity : ACTIVITY.slice(0, 3),
-    dates: DATES,
-    invoices: INVOICES.map(inv => ({ ...inv, amount: money(inv.amount * head) })),
+    activity,
+    dates,
+    invoices: invoices.map(inv => ({ ...inv, amount: money(inv.amount * head) })),
     yearRows: [
       { label: 'June', feesBilled: money(14935 * w), lastYear: money(10555 * w), collected: money(9227 * w), collectedLast: money(6100 * w) },
       { label: 'July', feesBilled: money(11287 * w), lastYear: money(3240 * w), collected: money(8018 * w), collectedLast: money(563 * w) },

@@ -44,6 +44,7 @@ export function statusToBadgeVariant(status: string): BadgeProps['variant'] {
     'Overdue': 'urgent',
     'Verified': 'active',
     'Submitted': 'info',
+    'Rejected': 'urgent',
     'Not Started': 'default',
   }
   return map[status] || 'default'

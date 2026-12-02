@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge, statusToBadgeVariant } from '@/components/ui/badge'
@@ -27,6 +27,28 @@ export default function LegalAidPage() {
   const [showClaimModal, setShowClaimModal] = useState(false)
   const [showFeeModal, setShowFeeModal] = useState(false)
   const [claimStep, setClaimStep] = useState(1)
+  const [claimFilter, setClaimFilter] = useState('all')
+  const [feeEarner, setFeeEarner] = useState('')
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const status = params.get('status')
+    if (status) {
+      setClaimFilter(status)
+      setActiveTab('matters')
+    }
+    setFeeEarner(params.get('fee') || '')
+    if (params.get('new') === '1') setShowClaimModal(true)
+  }, [])
+
+  const visibleClaims = mockLegalAidCases.filter(claim => {
+    if (feeEarner && claim.solicitor !== feeEarner) return false
+    if (claimFilter === 'awaiting') return claim.claimStatus === 'Pending' || claim.claimStatus === 'Draft'
+    if (claimFilter === 'submitted') return claim.claimStatus === 'Submitted'
+    if (claimFilter === 'rejected') return claim.claimStatus === 'Rejected'
+    if (claimFilter === 'payments') return (claim.paymentOutstanding || 0) > 0
+    return true
+  })
 
   return (
     <DashboardLayout>
@@ -88,7 +110,7 @@ export default function LegalAidPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
-                  {mockLegalAidCases.map(c => (
+                  {visibleClaims.map(c => (
                     <tr key={c.id} className="hover:bg-gray-50/70">
                       <td className="px-4 py-4 text-xs font-mono text-gray-600">{c.caseRef}</td>
                       <td className="px-4 py-4 text-sm font-medium text-gray-900">{c.client}</td>

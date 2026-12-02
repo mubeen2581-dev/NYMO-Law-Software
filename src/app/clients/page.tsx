@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge, statusToBadgeVariant } from '@/components/ui/badge'
@@ -16,6 +16,10 @@ export default function ClientsPage() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [selected, setSelected] = useState<typeof mockClients[0] | null>(null)
   const [showNew, setShowNew] = useState(false)
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('new') === '1') setShowNew(true)
+  }, [])
 
   const filtered = mockClients.filter(c => {
     const matchSearch = c.name.toLowerCase().includes(search.toLowerCase()) ||

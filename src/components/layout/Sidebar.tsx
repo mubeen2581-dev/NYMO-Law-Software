@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import {
@@ -8,6 +9,7 @@ import {
   Globe, BarChart3, UserCog, Plug, Settings, LogOut,
 } from 'lucide-react'
 import { signOut } from '@/lib/auth'
+import { currentAccess } from '@/lib/access'
 
 const groups = [
   {
@@ -46,6 +48,12 @@ const groups = [
 export function Sidebar() {
   const pathname = usePathname()
   const router = useRouter()
+  const [who, setWho] = useState({ initials: 'SJ', name: 'Sarah Johnson', roleLabel: 'Solicitor' })
+
+  useEffect(() => {
+    const user = currentAccess()
+    setWho({ initials: user.initials, name: user.name, roleLabel: user.roleLabel })
+  }, [])
 
   return (
     <aside className="w-[232px] shrink-0 h-full flex flex-col bg-[#0F172A] text-white">
@@ -87,10 +95,10 @@ export function Sidebar() {
 
       <div className="p-2 border-t border-white/10">
         <div className="flex items-center gap-2 px-2 py-2 rounded-md">
-          <div className="w-8 h-8 rounded-full bg-[#2563EB] text-[11px] font-semibold flex items-center justify-center">SJ</div>
+          <div className="w-8 h-8 rounded-full bg-[#2563EB] text-[11px] font-semibold flex items-center justify-center">{who.initials}</div>
           <div className="min-w-0 flex-1">
-            <div className="text-[12px] font-semibold truncate">Sarah Johnson</div>
-            <div className="text-[11px] text-white/45 truncate">Solicitor</div>
+            <div className="text-[12px] font-semibold truncate">{who.name}</div>
+            <div className="text-[11px] text-white/45 truncate">{who.roleLabel}</div>
           </div>
           <button
             aria-label="Sign out"

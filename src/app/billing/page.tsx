@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge, statusToBadgeVariant } from '@/components/ui/badge'
@@ -14,6 +14,13 @@ export default function BillingPage() {
   const [selected, setSelected] = useState<typeof mockInvoices[0] | null>(null)
   const [showNew, setShowNew] = useState(false)
   const [filter, setFilter] = useState('all')
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const status = params.get('status')
+    if (status && ['draft', 'outstanding', 'overdue', 'paid'].includes(status)) setFilter(status)
+    if (params.get('new') === '1') setShowNew(true)
+  }, [])
 
   const totals = {
     outstanding: mockInvoices.filter(i => i.status === 'Outstanding').reduce((s, i) => s + i.total, 0),

@@ -38,9 +38,12 @@ export const mockInvoices = [
 ]
 
 export const mockLegalAidCases = [
-  { id: '1', caseRef: 'NYM/2024/CR/001', client: 'James Robertson', laaRef: 'LAA/2024/00123', category: 'Crime Lower', feeScheme: 'Standard Fee', status: 'Active', claimStatus: 'Pending', totalClaimed: 0, feeCode: 'FGCR1', solicitor: 'Sarah Johnson' },
-  { id: '2', caseRef: 'NYM/2024/EMP/005', client: 'Emma Thompson', laaRef: 'LAA/2024/00287', category: 'Employment', feeScheme: 'Controlled Work', status: 'Active', claimStatus: 'Draft', totalClaimed: 0, feeCode: 'FGEM2', solicitor: 'David Chen' },
-  { id: '3', caseRef: 'NYM/2024/FAM/009', client: 'Patricia Yates', laaRef: 'LAA/2024/00312', category: 'Family', feeScheme: 'Family Mediation', status: 'Closed', claimStatus: 'Submitted', totalClaimed: 1240, feeCode: 'FGFM1', solicitor: 'David Chen' },
+  { id: '1', caseRef: 'NYM/2024/CR/001', client: 'James Robertson', laaRef: 'LAA/2024/00123', category: 'Crime Lower', feeScheme: 'Standard Fee', status: 'Active', claimStatus: 'Pending', totalClaimed: 0, paymentOutstanding: 0, feeCode: 'FGCR1', solicitor: 'Sarah Johnson' },
+  { id: '2', caseRef: 'NYM/2024/EMP/005', client: 'Emma Thompson', laaRef: 'LAA/2024/00287', category: 'Employment', feeScheme: 'Controlled Work', status: 'Active', claimStatus: 'Draft', totalClaimed: 0, paymentOutstanding: 0, feeCode: 'FGEM2', solicitor: 'David Chen' },
+  { id: '3', caseRef: 'NYM/2024/FAM/009', client: 'Patricia Yates', laaRef: 'LAA/2024/00312', category: 'Family', feeScheme: 'Family Mediation', status: 'Closed', claimStatus: 'Submitted', totalClaimed: 1240, paymentOutstanding: 1240, feeCode: 'FGFM1', solicitor: 'David Chen' },
+  { id: '4', caseRef: 'NYM/2026/CR/014', client: 'Amina Khan', laaRef: 'LAA/2026/00088', category: 'Crime Lower', feeScheme: 'Standard Fee', status: 'Active', claimStatus: 'Rejected', totalClaimed: 386, paymentOutstanding: 0, feeCode: 'FGCR1', solicitor: 'Sarah Johnson' },
+  { id: '5', caseRef: 'NYM/2024/IMM/003', client: 'Patel & Sons Ltd', laaRef: 'LAA/2024/00402', category: 'Immigration', feeScheme: 'Immigration', status: 'Active', claimStatus: 'Submitted', totalClaimed: 860, paymentOutstanding: 860, feeCode: 'FGIM1', solicitor: 'Priya Sharma' },
+  { id: '6', caseRef: 'NYM/2024/PI/006', client: 'Chinedu Okafor', laaRef: 'LAA/2024/00455', category: 'Personal Injury', feeScheme: 'Controlled Work', status: 'Active', claimStatus: 'Rejected', totalClaimed: 410, paymentOutstanding: 0, feeCode: 'FGPI1', solicitor: 'Priya Sharma' },
 ]
 
 export const mockTimeEntries = [

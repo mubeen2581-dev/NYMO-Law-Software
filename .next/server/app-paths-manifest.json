@@ -1,8 +1,8 @@
 {
-  "/_not-found/page": "app/_not-found/page.js",
+  "/cases/page": "app/cases/page.js",
+  "/documents/page": "app/documents/page.js",
   "/dashboard/page": "app/dashboard/page.js",
-  "/clients/page": "app/clients/page.js",
-  "/settings/page": "app/settings/page.js",
-  "/integrations/page": "app/integrations/page.js",
-  "/ai-assistant/page": "app/ai-assistant/page.js"
+  "/calendar/page": "app/calendar/page.js",
+  "/login/page": "app/login/page.js",
+  "/legal-aid/page": "app/legal-aid/page.js"
 }

@@ -15,6 +15,15 @@ export default function TimeRecordingPage() {
   const [timerSeconds, setTimerSeconds] = useState(0)
   const [showManual, setShowManual] = useState(false)
   const [activeTab, setActiveTab] = useState<'entries' | 'timesheets' | 'rates'>('entries')
+  const [unbilledOnly, setUnbilledOnly] = useState(false)
+  const [feeEarner, setFeeEarner] = useState('')
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('new') === '1') setShowManual(true)
+    if (params.get('unbilled') === '1') setUnbilledOnly(true)
+    setFeeEarner(params.get('fee') || '')
+  }, [])
 
   useEffect(() => {
     let interval: NodeJS.Timeout
@@ -127,7 +136,7 @@ export default function TimeRecordingPage() {
           <Card>
             <CardHeader>
               <div className="flex items-center justify-between">
-                <CardTitle>Time Entries</CardTitle>
+                <CardTitle>{unbilledOnly ? 'Unbilled time' : 'Time Entries'}{feeEarner ? ` · ${feeEarner}` : ''}</CardTitle>
                 <Button size="sm" onClick={() => setShowManual(true)}><Plus size={14} /> Add Manual Entry</Button>
               </div>
             </CardHeader>
@@ -141,7 +150,7 @@ export default function TimeRecordingPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
-                  {mockTimeEntries.map(entry => (
+                  {mockTimeEntries.filter(entry => (!unbilledOnly || !entry.billed) && (!feeEarner || entry.solicitor === feeEarner)).map(entry => (
                     <tr key={entry.id} className="hover:bg-gray-50/70">
                       <td className="px-4 py-3 text-xs text-gray-500 whitespace-nowrap">{formatDate(entry.date)}</td>
                       <td className="px-4 py-3 text-sm text-gray-700 whitespace-nowrap">{entry.solicitor}</td>

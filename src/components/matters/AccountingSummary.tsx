@@ -28,6 +28,9 @@ export function AccountingSummary({
           <div key={card.label} className="bg-white border border-[#E2E8F0] rounded-md px-3 py-2.5">
             <div className="text-[11px] uppercase tracking-wide text-slate-500">{card.label}</div>
             <div className="text-[18px] font-semibold text-[#0F172A] mt-1">{formatCurrency(card.value)}</div>
+            {card.label.startsWith('Work') && (
+              <div className="text-[11px] text-slate-500 mt-1">{matter.timeEntries.reduce((sum, row) => sum + row.hours, 0).toFixed(1)}h recorded</div>
+            )}
           </div>
         ))}
       </div>

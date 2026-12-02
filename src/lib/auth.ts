@@ -14,3 +14,15 @@ export function signOut() {
 export function isSignedIn() {
   return Boolean(sessionStorage.getItem(KEY))
 }
+
+export function getSessionEmail(): string | null {
+  if (typeof window === 'undefined') return null
+  const raw = sessionStorage.getItem(KEY)
+  if (!raw) return null
+  try {
+    const parsed = JSON.parse(raw) as { email?: string }
+    return parsed.email || null
+  } catch {
+    return null
+  }
+}

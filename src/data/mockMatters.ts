@@ -1,6 +1,9 @@
+import { fieldSpecs, partyRoles, templateDocuments } from './practiceTemplates'
+
 export type DocKind = 'docx' | 'pdf' | 'email' | 'folder' | 'note'
 export type CorrCategory = 'Documents' | 'Emails' | 'Precedents' | 'Notes'
-export type MatterStatus = 'In Progress' | 'Waiting for Draft Approval' | 'Closed' | 'Property Inspection'
+export type MatterStatus = 'Open' | 'In Progress' | 'On Hold' | 'Awaiting Client' | 'Awaiting Third Party' | 'Closed'
+export type FundingType = 'Private' | 'Civil Legal Aid' | 'Criminal Legal Aid'
 
 export interface Party {
   id: string
@@ -15,6 +18,34 @@ export interface CriticalDate {
   id: string
   label: string
   date: string
+  owner?: string
+  reminder?: string
+}
+
+export interface DocVersion {
+  id: string
+  date: string
+  author: string
+  note: string
+}
+
+export interface ActivityEvent {
+  id: string
+  at: string
+  actor: string
+  kind: 'Update' | 'Document' | 'Correspondence' | 'Approval' | 'Action'
+  detail: string
+}
+
+export interface MatterEmail {
+  id: string
+  direction: 'In' | 'Out'
+  from: string
+  to: string
+  subject: string
+  body: string
+  date: string
+  filed: boolean
 }
 
 export interface MatterInfo {
@@ -30,6 +61,9 @@ export interface CorrespondenceItem {
   subject: string
   author: string
   status: string
+  folder?: string
+  body?: string
+  versions?: DocVersion[]
 }
 
 export interface TimeEntry {
@@ -67,8 +101,11 @@ export interface LegalMatter {
   client: string
   description: string
   matterType: string
-  practiceArea: 'Conveyancing' | 'Family Law' | 'Litigation' | 'Corporate' | 'Probate'
+  practiceArea: 'Conveyancing' | 'Family Law' | 'Litigation' | 'Criminal Law' | 'Corporate' | 'Probate'
   status: MatterStatus
+  stage: string
+  funding: FundingType
+  archived: boolean
   responsible: string
   state: string
   lastActivity: string
@@ -81,10 +118,40 @@ export interface LegalMatter {
   trust: TrustRow[]
   unbilledDisbursements: number
   conflict: 'Cleared' | 'Pending' | 'Conflict found'
+  checks?: string[]
+  activity?: ActivityEvent[]
+  emails?: MatterEmail[]
+  team?: string[]
+  conflictBy?: string
+  conflictAt?: string
+  openingTasks?: string[]
 }
 
-export const PRACTICE_AREAS = ['Conveyancing', 'Family Law', 'Litigation', 'Corporate', 'Probate'] as const
-export const MATTER_STATUSES: MatterStatus[] = ['In Progress', 'Waiting for Draft Approval', 'Closed', 'Property Inspection']
+export const PRACTICE_AREAS = ['Conveyancing', 'Family Law', 'Litigation', 'Criminal Law', 'Corporate', 'Probate'] as const
+
+export const MATTER_TYPES: Record<LegalMatter['practiceArea'], string[]> = {
+  Conveyancing: ['Purchase – Residential', 'Sale – Residential', 'Remortgage', 'Transfer of equity', 'Commercial purchase', 'Commercial Lease'],
+  'Family Law': ['Divorce – Contested', 'Divorce', 'Divorce – finances', 'Child arrangements', 'Family – injunction'],
+  Litigation: ['Commercial Litigation', 'Personal injury', 'Debt recovery'],
+  'Criminal Law': ['Police station advice', 'Magistrates’ Court', 'Crown Court', 'Criminal appeal'],
+  Corporate: ['Share purchase', 'Company formation', 'Commercial Lease'],
+  Probate: ['Estate Administration', 'Grant of probate', 'Will drafting'],
+}
+
+export function nextMatterNumber(numbers: string[], solicitor: string) {
+  const initials = solicitor.split(/\s+/).map(part => part[0] || '').join('').slice(0, 2).toUpperCase() || 'NY'
+  let max = 100
+  numbers.forEach(number => {
+    const match = number.match(/\/(\d+)\//)
+    if (match) max = Math.max(max, Number(match[1]))
+  })
+  return `${initials}/${String(max + 1).padStart(3, '0')}/26`
+}
+
+export { openingTasksFor, templatesFor } from './practiceTemplates'
+export const MATTER_STATUSES: MatterStatus[] = ['Open', 'In Progress', 'On Hold', 'Awaiting Client', 'Awaiting Third Party', 'Closed']
+export const FUNDING_TYPES: FundingType[] = ['Private', 'Civil Legal Aid', 'Criminal Legal Aid']
+export const WORKFLOW_STAGES = ['Property Inspection', 'Waiting for Draft Approval'] as const
 export const STAFF = ['Sarah Johnson', 'Andrew Johnson', 'Sam Gibbs', 'David Chen', 'Priya Sharma']
 export const ACTIVITY_CODES = [
   { code: 'ATT', label: 'Attendance', rate: 285 },
@@ -110,6 +177,19 @@ export function trustOf(m: LegalMatter) {
   return m.trust.length ? m.trust[m.trust.length - 1].balance : 0
 }
 
+export function nextDeadline(m: LegalMatter, today = '2026-12-02') {
+  const dated = m.criticalDates.filter(item => item.date)
+  if (!dated.length) return null
+  const sorted = [...dated].sort((a, b) => a.date.localeCompare(b.date))
+  const upcoming = sorted.find(d => d.date >= today)
+  const item = upcoming ?? sorted[sorted.length - 1]
+  return { label: item.label, date: item.date, overdue: item.date < today }
+}
+
+export function propertyOf(m: LegalMatter) {
+  return m.info.find(i => i.label === 'Property')?.value ?? ''
+}
+
 export const mockMatters: LegalMatter[] = [
   {
     id: 'm1',
@@ -119,6 +199,9 @@ export const mockMatters: LegalMatter[] = [
     matterType: 'Purchase – Residential',
     practiceArea: 'Conveyancing',
     status: 'In Progress',
+    stage: '',
+    funding: 'Private',
+    archived: false,
     responsible: 'Andrew Johnson',
     state: 'England',
     lastActivity: '2026-11-28',
@@ -171,7 +254,10 @@ export const mockMatters: LegalMatter[] = [
     description: 'Smith v. Jones – Property Conveyancing',
     matterType: 'Sale – Residential',
     practiceArea: 'Conveyancing',
-    status: 'Waiting for Draft Approval',
+    status: 'In Progress',
+    stage: 'Waiting for Draft Approval',
+    funding: 'Private',
+    archived: false,
     responsible: 'Sarah Johnson',
     state: 'England',
     lastActivity: '2026-11-27',
@@ -215,7 +301,10 @@ export const mockMatters: LegalMatter[] = [
     description: 'Estate of Robert Vance – Probate',
     matterType: 'Estate Administration',
     practiceArea: 'Probate',
-    status: 'In Progress',
+    status: 'Awaiting Client',
+    stage: '',
+    funding: 'Private',
+    archived: false,
     responsible: 'David Chen',
     state: 'England',
     lastActivity: '2026-11-21',
@@ -258,7 +347,10 @@ export const mockMatters: LegalMatter[] = [
     description: 'Apex Holdings Pty Ltd – Commercial Lease',
     matterType: 'Commercial Lease',
     practiceArea: 'Corporate',
-    status: 'In Progress',
+    status: 'Awaiting Third Party',
+    stage: '',
+    funding: 'Private',
+    archived: false,
     responsible: 'Priya Sharma',
     state: 'England',
     lastActivity: '2026-11-26',
@@ -304,6 +396,9 @@ export const mockMatters: LegalMatter[] = [
     matterType: 'Divorce – Contested',
     practiceArea: 'Family Law',
     status: 'In Progress',
+    stage: '',
+    funding: 'Civil Legal Aid',
+    archived: false,
     responsible: 'David Chen',
     state: 'England',
     lastActivity: '2026-11-19',
@@ -319,11 +414,15 @@ export const mockMatters: LegalMatter[] = [
       { id: 'd9', label: 'FDR', date: '2027-02-11' },
     ],
     info: [
-      { label: 'File review', value: 'Form E outstanding from respondent' },
-      { label: 'Children', value: 'Two, ages 8 and 11' },
-      { label: 'Forum', value: 'Central Family Court' },
+      { label: 'Case type', value: 'Divorce – Contested' },
+      { label: 'Other party', value: 'Mark Penfold' },
+      { label: 'Children involved', value: 'Two, ages 8 and 11' },
+      { label: 'Court', value: 'Central Family Court' },
     ],
     correspondence: [
+      { id: 'c18a', kind: 'docx', category: 'Precedents', date: '2026-10-01', subject: 'Divorce application – contested', author: 'David Chen', status: 'Template', folder: 'Templates' },
+      { id: 'c18b', kind: 'docx', category: 'Precedents', date: '2026-10-01', subject: 'Acknowledgement of service', author: 'David Chen', status: 'Template', folder: 'Templates' },
+      { id: 'c18c', kind: 'docx', category: 'Precedents', date: '2026-10-01', subject: 'Statement of issues', author: 'David Chen', status: 'Template', folder: 'Templates' },
       { id: 'c18', kind: 'pdf', category: 'Documents', date: '2026-10-02', subject: 'Form A and Form E', author: 'David Chen', status: 'Filed' },
       { id: 'c19', kind: 'email', category: 'Emails', date: '2026-11-19', subject: 'Chasing respondent Form E', author: 'Sam Gibbs', status: 'Sent' },
     ],
@@ -343,6 +442,9 @@ export const mockMatters: LegalMatter[] = [
     matterType: 'Commercial Litigation',
     practiceArea: 'Litigation',
     status: 'In Progress',
+    stage: '',
+    funding: 'Private',
+    archived: false,
     responsible: 'Sarah Johnson',
     state: 'England',
     lastActivity: '2026-11-24',
@@ -384,6 +486,9 @@ export const mockMatters: LegalMatter[] = [
     matterType: 'Mortgage / Deed',
     practiceArea: 'Conveyancing',
     status: 'Closed',
+    stage: '',
+    funding: 'Private',
+    archived: false,
     responsible: 'Andrew Johnson',
     state: 'Wales',
     lastActivity: '2026-08-14',
@@ -423,7 +528,10 @@ export const mockMatters: LegalMatter[] = [
     description: 'Parks – purchase of 9 Orchard Close',
     matterType: 'Purchase – Residential',
     practiceArea: 'Conveyancing',
-    status: 'Property Inspection',
+    status: 'In Progress',
+    stage: 'Property Inspection',
+    funding: 'Private',
+    archived: false,
     responsible: 'Sam Gibbs',
     state: 'England',
     lastActivity: '2026-11-29',
@@ -455,4 +563,97 @@ export const mockMatters: LegalMatter[] = [
       { id: 'tr8', date: '2026-11-18', description: 'Search money received', debit: 0, credit: 400, balance: 400 },
     ],
   },
+  ...extraMatters(),
 ]
+
+function blankMatter(row: {
+  id: string
+  matterNo: string
+  client: string
+  description: string
+  matterType: string
+  practiceArea: LegalMatter['practiceArea']
+  status: MatterStatus
+  stage: string
+  funding: FundingType
+  responsible: string
+  lastActivity: string
+  deadline?: { label: string; date: string }
+  property?: string
+}): LegalMatter {
+  return {
+    id: row.id,
+    matterNo: row.matterNo,
+    client: row.client,
+    description: row.description,
+    matterType: row.matterType,
+    practiceArea: row.practiceArea,
+    status: row.status,
+    stage: row.stage,
+    funding: row.funding,
+    archived: false,
+    responsible: row.responsible,
+    state: 'England',
+    lastActivity: row.lastActivity,
+    conflict: 'Cleared',
+    unbilledDisbursements: 0,
+    parties: [
+      { id: `${row.id}-c`, role: 'Client', name: row.client, detail: partyRoles(row.practiceArea, row.matterType).client, email: '', phone: '' },
+      { id: `${row.id}-o`, role: 'Other Side', name: '', detail: partyRoles(row.practiceArea, row.matterType).other, email: '', phone: '' },
+      { id: `${row.id}-s`, role: 'Other Side Solicitor', name: '', detail: partyRoles(row.practiceArea, row.matterType).solicitor, email: '', phone: '' },
+      { id: `${row.id}-r`, role: 'Court / Registry', name: '', detail: partyRoles(row.practiceArea, row.matterType).court, email: '', phone: '' },
+    ],
+    criticalDates: row.deadline ? [{ id: `${row.id}-d`, label: row.deadline.label, date: row.deadline.date }] : [],
+    info: fieldSpecs(row.practiceArea, row.matterType).map(field => ({
+      label: field.label,
+      value: field.label === 'Property' ? (row.property ?? '') : field.label === 'Case type' ? row.matterType : '',
+    })),
+    correspondence: templateDocuments(row.practiceArea, row.matterType).map((subject, index) => ({
+      id: `${row.id}-t${index}`,
+      kind: 'docx' as const,
+      category: 'Precedents' as const,
+      date: row.lastActivity,
+      subject,
+      author: row.responsible,
+      status: 'Template',
+      folder: 'Templates',
+    })),
+    timeEntries: [],
+    invoices: [],
+    trust: [],
+  }
+}
+
+function extraMatters(): LegalMatter[] {
+  const rows: Parameters<typeof blankMatter>[0][] = [
+    { id: 'm9', matterNo: 'SJ/030/26', client: 'Amina Khan', description: 'Crown Court proceedings – Amina Khan', matterType: 'Crown Court', practiceArea: 'Criminal Law', status: 'In Progress', stage: '', funding: 'Criminal Legal Aid', responsible: 'Sarah Johnson', lastActivity: '2026-11-30', deadline: { label: 'PTPH', date: '2026-12-11' } },
+    { id: 'm10', matterNo: 'SJ/031/26', client: 'Owen Blake', description: 'Police station advice – Blake', matterType: 'Crime lower', practiceArea: 'Litigation', status: 'Open', stage: '', funding: 'Criminal Legal Aid', responsible: 'Sarah Johnson', lastActivity: '2026-12-01', deadline: { label: 'First hearing', date: '2026-12-15' } },
+    { id: 'm11', matterNo: 'DC/102/26', client: 'Patricia Yates', description: 'Child arrangements – Yates', matterType: 'Family – children', practiceArea: 'Family Law', status: 'On Hold', stage: '', funding: 'Civil Legal Aid', responsible: 'David Chen', lastActivity: '2026-10-12', deadline: { label: 'FHDRA', date: '2026-11-18' } },
+    { id: 'm12', matterNo: 'DC/110/26', client: 'Mark Ellison', description: 'Financial remedy – Ellison', matterType: 'Divorce – finances', practiceArea: 'Family Law', status: 'Awaiting Client', stage: '', funding: 'Civil Legal Aid', responsible: 'David Chen', lastActivity: '2026-11-02', deadline: { label: 'Form E', date: '2026-12-20' } },
+    { id: 'm13', matterNo: 'PS/210/26', client: 'Nadia Rahman', description: 'Visa extension – 15 Cedar Street, Liverpool', matterType: 'Immigration application', practiceArea: 'Corporate', status: 'Awaiting Third Party', stage: '', funding: 'Private', responsible: 'Priya Sharma', lastActivity: '2026-11-14', deadline: { label: 'Home Office deadline', date: '2026-12-05' }, property: '15 Cedar Street, Liverpool L1 7OP' },
+    { id: 'm14', matterNo: 'AJ/070/26', client: 'Greta Holm', description: 'Purchase of 4 River Lane, Richmond TW9 2AB', matterType: 'Purchase – Residential', practiceArea: 'Conveyancing', status: 'Open', stage: '', funding: 'Private', responsible: 'Andrew Johnson', lastActivity: '2026-12-01', deadline: { label: 'Exchange', date: '2026-12-19' }, property: '4 River Lane, Richmond TW9 2AB' },
+    { id: 'm15', matterNo: 'SG/014/26', client: 'Helen Cho', description: 'Sale of 22 Brook Street, Oxford OX1 1AB', matterType: 'Sale – Residential', practiceArea: 'Conveyancing', status: 'In Progress', stage: 'Property Inspection', funding: 'Private', responsible: 'Sam Gibbs', lastActivity: '2026-11-25', deadline: { label: 'Completion', date: '2027-01-08' }, property: '22 Brook Street, Oxford OX1 1AB' },
+    { id: 'm16', matterNo: 'AJ/071/25', client: 'Ivor Lane', description: 'Purchase of 8 Mill Road, York YO1 6AA', matterType: 'Purchase – Residential', practiceArea: 'Conveyancing', status: 'Closed', stage: '', funding: 'Private', responsible: 'Andrew Johnson', lastActivity: '2025-06-18', deadline: { label: 'Completion', date: '2025-06-18' }, property: '8 Mill Road, York YO1 6AA' },
+    { id: 'm17', matterNo: 'SJ/018/25', client: 'Ruth Adeyemi', description: 'Magistrates’ Court – Adeyemi', matterType: 'Criminal proceedings', practiceArea: 'Litigation', status: 'Closed', stage: '', funding: 'Criminal Legal Aid', responsible: 'Sarah Johnson', lastActivity: '2025-09-02', deadline: { label: 'Sentence', date: '2025-09-02' } },
+    { id: 'm18', matterNo: 'DC/090/26', client: 'Claire Nguyen', description: 'Probate – Estate of Alan Nguyen', matterType: 'Estate Administration', practiceArea: 'Probate', status: 'In Progress', stage: '', funding: 'Private', responsible: 'David Chen', lastActivity: '2026-08-20', deadline: { label: 'IHT400', date: '2026-09-01' } },
+    { id: 'm19', matterNo: 'PS/188/26', client: 'Apex Holdings', description: 'Lease of Unit 2, Commerce Road, Manchester M1 2EF', matterType: 'Commercial Lease', practiceArea: 'Corporate', status: 'In Progress', stage: 'Waiting for Draft Approval', funding: 'Private', responsible: 'Priya Sharma', lastActivity: '2026-11-22', deadline: { label: 'Engrossment', date: '2026-12-09' }, property: 'Unit 2, Commerce Road, Manchester M1 2EF' },
+    { id: 'm20', matterNo: 'SG/020/26', client: 'Tom Barrett', description: 'Purchase of 61 Chapel Street, Bristol BS1 4IJ', matterType: 'Purchase – Residential', practiceArea: 'Conveyancing', status: 'On Hold', stage: '', funding: 'Private', responsible: 'Sam Gibbs', lastActivity: '2026-07-14', deadline: { label: 'Mortgage offer', date: '2026-08-01' }, property: '61 Chapel Street, Bristol BS1 4IJ' },
+    { id: 'm21', matterNo: 'AJ/080/26', client: 'Sofia Marin', description: 'Remortgage of 3 Harbour View, Brighton BN1 1AA', matterType: 'Remortgage', practiceArea: 'Conveyancing', status: 'Awaiting Client', stage: '', funding: 'Private', responsible: 'Andrew Johnson', lastActivity: '2026-11-08', deadline: { label: 'Completion', date: '2026-12-22' }, property: '3 Harbour View, Brighton BN1 1AA' },
+    { id: 'm22', matterNo: 'SJ/040/26', client: 'Daniel Okonkwo', description: 'Either-way trial – Okonkwo', matterType: 'Criminal proceedings', practiceArea: 'Litigation', status: 'In Progress', stage: '', funding: 'Criminal Legal Aid', responsible: 'Sarah Johnson', lastActivity: '2026-11-16', deadline: { label: 'Trial', date: '2027-02-03' } },
+    { id: 'm23', matterNo: 'DC/120/26', client: 'Leah Morgan', description: 'Non-molestation application – Morgan', matterType: 'Family – injunction', practiceArea: 'Family Law', status: 'Open', stage: '', funding: 'Civil Legal Aid', responsible: 'David Chen', lastActivity: '2026-12-02', deadline: { label: 'Return date', date: '2026-12-08' } },
+    { id: 'm24', matterNo: 'PS/220/26', client: 'Greenfield Properties Ltd', description: 'Purchase of 90 Business Park, Sheffield S1 6MN', matterType: 'Commercial purchase', practiceArea: 'Conveyancing', status: 'In Progress', stage: '', funding: 'Private', responsible: 'Priya Sharma', lastActivity: '2026-11-27', deadline: { label: 'Exchange', date: '2026-12-16' }, property: '90 Business Park, Sheffield S1 6MN' },
+    { id: 'm25', matterNo: 'SG/022/26', client: 'Ibrahim Yusuf', description: 'Sale of 11 Station Road, Leeds LS1 3GH', matterType: 'Sale – Residential', practiceArea: 'Conveyancing', status: 'Awaiting Third Party', stage: '', funding: 'Private', responsible: 'Sam Gibbs', lastActivity: '2026-10-30', deadline: { label: 'Enquiries', date: '2026-11-10' }, property: '11 Station Road, Leeds LS1 3GH' },
+    { id: 'm26', matterNo: 'AJ/081/26', client: 'Paula Grant', description: 'Purchase of 19 Queen Street, Bath BA1 1AA', matterType: 'Purchase – Residential', practiceArea: 'Conveyancing', status: 'Open', stage: '', funding: 'Private', responsible: 'Andrew Johnson', lastActivity: '2026-11-29', deadline: { label: 'Searches', date: '2026-12-18' }, property: '19 Queen Street, Bath BA1 1AA' },
+    { id: 'm27', matterNo: 'DC/121/26', client: 'Estate of Robert Hale', description: 'Estate of Robert Hale – grant of probate', matterType: 'Estate Administration', practiceArea: 'Probate', status: 'Awaiting Third Party', stage: '', funding: 'Private', responsible: 'David Chen', lastActivity: '2026-09-15', deadline: { label: 'Probate registry', date: '2026-10-01' } },
+    { id: 'm28', matterNo: 'SJ/041/26', client: 'Maya Singh', description: 'Appeal against conviction – Singh', matterType: 'Criminal appeal', practiceArea: 'Litigation', status: 'On Hold', stage: '', funding: 'Criminal Legal Aid', responsible: 'Sarah Johnson', lastActivity: '2026-06-04', deadline: { label: 'Appeal window', date: '2026-06-20' } },
+    { id: 'm29', matterNo: 'PS/221/26', client: 'Jonah Price', description: 'Personal injury – 2 Wharf Lane, Nottingham NG1 5KL', matterType: 'Personal injury', practiceArea: 'Litigation', status: 'In Progress', stage: '', funding: 'Private', responsible: 'Priya Sharma', lastActivity: '2026-11-11', deadline: { label: 'Medical report', date: '2026-12-28' }, property: '2 Wharf Lane, Nottingham NG1 5KL' },
+    { id: 'm30', matterNo: 'SG/023/26', client: 'Elena Voss', description: 'Purchase of Flat 6, 40 King Street, Cambridge CB1 1AA', matterType: 'Purchase – Leasehold', practiceArea: 'Conveyancing', status: 'In Progress', stage: '', funding: 'Private', responsible: 'Sam Gibbs', lastActivity: '2026-11-21', deadline: { label: 'Completion', date: '2027-01-15' }, property: 'Flat 6, 40 King Street, Cambridge CB1 1AA' },
+    { id: 'm31', matterNo: 'AJ/082/26', client: 'Chris Dalton', description: 'Transfer of equity – 5 Park Avenue, Exeter EX1 1AA', matterType: 'Transfer of equity', practiceArea: 'Conveyancing', status: 'Awaiting Client', stage: '', funding: 'Private', responsible: 'Andrew Johnson', lastActivity: '2026-11-05', deadline: { label: 'ID deadline', date: '2026-11-20' }, property: '5 Park Avenue, Exeter EX1 1AA' },
+    { id: 'm32', matterNo: 'DC/122/26', client: 'Amira Hassan', description: 'Divorce petition – Hassan', matterType: 'Divorce', practiceArea: 'Family Law', status: 'In Progress', stage: '', funding: 'Private', responsible: 'David Chen', lastActivity: '2026-11-18', deadline: { label: 'Acknowledgement', date: '2026-12-06' } },
+    { id: 'm33', matterNo: 'SJ/042/26', client: 'Kyle Porter', description: 'Breach proceedings – Porter', matterType: 'Criminal proceedings', practiceArea: 'Litigation', status: 'Open', stage: '', funding: 'Criminal Legal Aid', responsible: 'Sarah Johnson', lastActivity: '2026-12-02', deadline: { label: 'Mention', date: '2026-12-04' } },
+    { id: 'm34', matterNo: 'PS/222/25', client: 'Northwind Ltd', description: 'Share purchase – Northwind Ltd', matterType: 'Corporate acquisition', practiceArea: 'Corporate', status: 'Closed', stage: '', funding: 'Private', responsible: 'Priya Sharma', lastActivity: '2025-12-12', deadline: { label: 'Completion', date: '2025-12-12' } },
+    { id: 'm35', matterNo: 'SG/009/25', client: 'Beth Cole', description: 'Sale of 14 Willow Way, Norwich NR1 1AA', matterType: 'Sale – Residential', practiceArea: 'Conveyancing', status: 'Closed', stage: '', funding: 'Private', responsible: 'Sam Gibbs', lastActivity: '2025-04-09', deadline: { label: 'Completion', date: '2025-04-09' }, property: '14 Willow Way, Norwich NR1 1AA' },
+    { id: 'm36', matterNo: 'AJ/055/26', client: 'Farah Iqbal', description: 'Purchase of 27 Castle Road, Durham DH1 1AA', matterType: 'Purchase – Residential', practiceArea: 'Conveyancing', status: 'In Progress', stage: '', funding: 'Private', responsible: 'Andrew Johnson', lastActivity: '2026-11-26', deadline: { label: 'Exchange', date: '2026-12-30' }, property: '27 Castle Road, Durham DH1 1AA' },
+  ]
+  return rows.map(blankMatter)
+}

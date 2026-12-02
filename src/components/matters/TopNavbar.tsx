@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { Bell, LogOut, Menu, Plus, Scale, Search, X } from 'lucide-react'
 import { signOut } from '@/lib/auth'
+import { currentAccess } from '@/lib/access'
 
 const primary = [
   { href: '/dashboard', label: 'Dashboard' },
@@ -48,6 +49,12 @@ export function TopNavbar({
   const [menu, setMenu] = useState(false)
   const [notes, setNotes] = useState(false)
   const [profile, setProfile] = useState(false)
+  const [who, setWho] = useState({ name: 'Sarah Johnson', email: 'sarah.johnson@nymolaw.co.uk', initials: 'SJ' })
+
+  useEffect(() => {
+    const user = currentAccess()
+    setWho({ name: user.name, email: user.email, initials: user.initials })
+  }, [])
 
   return (
     <header className="h-12 shrink-0 bg-[#0F172A] text-white flex items-center gap-3 px-3 relative z-40">
@@ -103,14 +110,14 @@ export function TopNavbar({
           onClick={() => { setProfile(v => !v); setMenu(false); setNotes(false) }}
           className="ml-1 w-8 h-8 rounded-full bg-white/15 text-[12px] font-semibold flex items-center justify-center"
         >
-          SJ
+          {who.initials}
         </button>
       </div>
       {profile && (
         <div className="absolute top-12 right-3 w-56 bg-white text-gray-800 rounded-md border border-[#E2E8F0] shadow-lg py-1 z-50">
           <div className="px-3 py-2 border-b border-[#E2E8F0]">
-            <div className="text-[13px] font-semibold">Sarah Johnson</div>
-            <div className="text-[11px] text-slate-500">sarah.johnson@nymolaw.co.uk</div>
+            <div className="text-[13px] font-semibold">{who.name}</div>
+            <div className="text-[11px] text-slate-500">{who.email}</div>
           </div>
           <button
             onClick={() => { signOut(); router.push('/') }}

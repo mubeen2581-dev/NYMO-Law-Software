@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge, statusToBadgeVariant } from '@/components/ui/badge'
@@ -15,6 +15,11 @@ const events = [
   { id: '4', title: 'Thompson v Retail Co – Tribunal', type: 'Hearing', date: '2024-12-02', time: '11:00', location: 'London Employment Tribunal', case: 'NYM/2024/EMP/005', solicitor: 'David Chen', urgent: true },
   { id: '5', title: 'Okafor – Medical Report Review', type: 'Internal', date: '2024-12-03', time: '15:00', location: 'Office', case: 'NYM/2024/PI/006', solicitor: 'Priya Sharma', urgent: false },
   { id: '6', title: 'Patel Visa Submission Deadline', type: 'Deadline', date: '2024-12-05', time: '17:00', location: 'Home Office Online', case: 'NYM/2024/IMM/003', solicitor: 'Priya Sharma', urgent: true },
+  { id: '7', title: 'Johnston v Helix – CMC', type: 'Court Hearing', date: '2026-12-04', time: '10:30', location: 'King’s Bench Division', case: '150018', solicitor: 'Sarah Johnson', urgent: true },
+  { id: '8', title: 'Smith v Jones – draft contract due', type: 'Deadline', date: '2026-12-04', time: '17:00', location: 'Matter file', case: 'SJ/014/26', solicitor: 'Sarah Johnson', urgent: true },
+  { id: '9', title: 'Penfold – FDA hearing', type: 'Court Hearing', date: '2026-12-09', time: '11:00', location: 'Family Court', case: '150017', solicitor: 'David Chen', urgent: true },
+  { id: '10', title: 'Langham Road – exchange', type: 'Deadline', date: '2026-12-12', time: '14:00', location: 'Completion', case: 'AJ/060/24', solicitor: 'Andrew Johnson', urgent: false },
+  { id: '11', title: 'Orchard Close – survey', type: 'Deadline', date: '2026-12-08', time: '09:30', location: '9 Orchard Close', case: '150024', solicitor: 'Sam Gibbs', urgent: true },
 ]
 
 const tasks = [
@@ -24,6 +29,9 @@ const tasks = [
   { id: '4', title: 'File ET1 to Tribunal', case: 'NYM/2024/EMP/005', due: '2024-12-01', priority: 'High', status: 'Pending', assignee: 'David Chen' },
   { id: '5', title: 'Prepare visa bundle documents', case: 'NYM/2024/IMM/003', due: '2024-12-04', priority: 'High', status: 'In Progress', assignee: 'Priya Sharma' },
   { id: '6', title: 'Request medical report from Dr. Singh', case: 'NYM/2024/PI/006', due: '2024-12-10', priority: 'Low', status: 'Pending', assignee: 'Priya Sharma' },
+  { id: '7', title: 'Chase counsel on particulars', case: '150018', due: '2026-11-28', priority: 'High', status: 'Pending', assignee: 'Sarah Johnson' },
+  { id: '8', title: 'IHT400 filing – Estate of Robert Vance', case: 'DC/088/25', due: '2026-11-20', priority: 'High', status: 'Pending', assignee: 'David Chen' },
+  { id: '9', title: 'Lease engrossment – Apex Holdings', case: 'PS/203/26', due: '2026-12-02', priority: 'High', status: 'Pending', assignee: 'Priya Sharma' },
 ]
 
 function EventTypeIcon({ type }: { type: string }) {
@@ -44,9 +52,25 @@ export default function CalendarPage() {
   const [view, setView] = useState<'week' | 'list'>('list')
   const [showNew, setShowNew] = useState(false)
   const [activeTab, setActiveTab] = useState<'events' | 'tasks'>('events')
+  const [focus, setFocus] = useState<string | null>(null)
+  const [feeEarner, setFeeEarner] = useState('')
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const next = params.get('focus')
+    setFocus(next)
+    setFeeEarner(params.get('fee') || '')
+    if (next === 'overdue' || next === 'tasks') setActiveTab('tasks')
+    else if (next) setActiveTab('events')
+  }, [])
 
   const today = new Date()
-  const upcoming = events.filter(e => new Date(e.date) >= today).sort((a, b) => a.date.localeCompare(b.date))
+  const upcoming = events.filter(e => {
+    if (feeEarner && e.solicitor !== feeEarner) return false
+    if (focus === 'hearing') return e.type.toLowerCase().includes('hearing') && new Date(e.date) >= today
+    if (focus === 'deadline') return e.type === 'Deadline' && new Date(e.date) >= today
+    return new Date(e.date) >= today
+  }).sort((a, b) => a.date.localeCompare(b.date))
   const urgent = events.filter(e => e.urgent && new Date(e.date) >= today)
   const overdueTasks = tasks.filter(t => new Date(t.due) < today && t.status !== 'Complete')
 
@@ -136,7 +160,11 @@ export default function CalendarPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
-                  {tasks.map(task => {
+                  {tasks.filter(task => {
+                    if (feeEarner && task.assignee !== feeEarner) return false
+                    if (focus === 'overdue') return new Date(task.due) < today && task.status !== 'Complete'
+                    return true
+                  }).map(task => {
                     const isOverdue = new Date(task.due) < today && task.status !== 'Complete'
                     return (
                       <tr key={task.id} className={`hover:bg-gray-50/70 ${isOverdue ? 'bg-red-50/30' : ''}`}>

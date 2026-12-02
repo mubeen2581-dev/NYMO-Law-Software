@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { FileText, Folder, Mail, StickyNote } from 'lucide-react'
 import type { CorrCategory, CorrespondenceItem, DocKind } from '@/data/mockMatters'
 
@@ -36,11 +37,14 @@ export function CorrespondenceTable({
   onToggleAll: (ids: string[]) => void
   onOpen: (item: CorrespondenceItem) => void
 }) {
+  const [folder, setFolder] = useState('All folders')
+  const folders = ['All folders', ...Array.from(new Set(items.map(item => item.folder).filter((name): name is string => Boolean(name))))]
   const visible = items.filter(item => {
     const byType = filter === 'All' || item.category === filter
+    const byFolder = folder === 'All folders' || item.folder === folder
     const q = search.trim().toLowerCase()
-    const byText = !q || `${item.subject} ${item.author} ${item.status}`.toLowerCase().includes(q)
-    return byType && byText
+    const byText = !q || `${item.subject} ${item.author} ${item.status} ${item.folder ?? ''}`.toLowerCase().includes(q)
+    return byType && byFolder && byText
   })
   const allOn = visible.length > 0 && visible.every(i => checked.includes(i.id))
 
@@ -59,12 +63,15 @@ export function CorrespondenceTable({
             </button>
           ))}
         </div>
+        <select aria-label="Folder" value={folder} onChange={e => setFolder(e.target.value)} className="ml-auto h-7 border border-[#E2E8F0] rounded px-2 text-[12px] bg-white">
+          {folders.map(name => <option key={name}>{name}</option>)}
+        </select>
         <input
           aria-label="Search correspondence"
           value={search}
           onChange={e => onSearch(e.target.value)}
           placeholder="Search correspondence"
-          className="ml-auto h-7 w-52 border border-[#E2E8F0] rounded px-2 text-[12px] outline-none focus:ring-1 focus:ring-[#0F172A]"
+          className="h-7 w-52 border border-[#E2E8F0] rounded px-2 text-[12px] outline-none focus:ring-1 focus:ring-[#0F172A]"
         />
       </div>
       <div className="flex-1 overflow-auto">
@@ -100,6 +107,7 @@ export function CorrespondenceTable({
                   <td className="px-2 py-1.5 text-slate-500 whitespace-nowrap">{formatShort(item.date)}</td>
                   <td className="px-2 py-1.5 text-gray-800">
                     <button className="text-left hover:underline" onClick={() => onOpen(item)}>{item.subject}</button>
+                    {item.folder && <div className="text-[10px] text-slate-400">{item.folder}</div>}
                   </td>
                   <td className="px-2 py-1.5 text-slate-600">{item.author}</td>
                   <td className="px-2 py-1.5">
