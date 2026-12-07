@@ -1,9 +1,10 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { X } from 'lucide-react'
 import { MATTER_TYPES, PRACTICE_AREAS, STAFF, nextMatterNumber, type FundingType, type LegalMatter } from '@/data/mockMatters'
-import { mockClients } from '@/lib/mockData'
+import { api } from '@/lib/api'
+import type { ClientRecord } from '@/lib/records'
 
 type ClientPick = { name: string; ref: string; email: string; phone: string; address: string; created: boolean }
 
@@ -44,14 +45,21 @@ export function NewMatterModal({
   const [conflictBy, setConflictBy] = useState('')
   const [conflictAt, setConflictAt] = useState('')
 
+  const [directory, setDirectory] = useState<ClientRecord[]>([])
+  const [saveError, setSaveError] = useState('')
+
+  useEffect(() => {
+    api<ClientRecord[]>('/api/clients').then(setDirectory).catch(() => undefined)
+  }, [])
+
   const types = MATTER_TYPES[practiceArea]
   const number = nextMatterNumber(numbers, responsible)
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return mockClients.slice(0, 5)
-    return mockClients.filter(client => `${client.name} ${client.ref} ${client.email}`.toLowerCase().includes(q)).slice(0, 6)
-  }, [query])
-  const exact = mockClients.find(client => client.name.toLowerCase() === query.trim().toLowerCase())
+    if (!q) return directory.slice(0, 5)
+    return directory.filter(client => `${client.name} ${client.ref} ${client.email}`.toLowerCase().includes(q)).slice(0, 6)
+  }, [query, directory])
+  const exact = directory.find(client => client.name.toLowerCase() === query.trim().toLowerCase())
 
   function chooseArea(next: LegalMatter['practiceArea']) {
     setPracticeArea(next)
@@ -155,21 +163,45 @@ export function NewMatterModal({
           </div>
           <p className="col-span-2 text-[12px] text-slate-500">Matter number {number}. The {matterType} fields, checklist and documents open with the file, and the extra details are completed there.{conflict !== 'Cleared' ? ' Time recording and billing stay blocked until the conflict check is cleared.' : ''}</p>
         </div>
+        {saveError && <p className="px-4 text-[12px] text-red-600">{saveError}</p>}
         <div className="flex justify-end gap-2 px-4 py-3 border-t border-[#E2E8F0]">
           <button onClick={onClose} className="h-8 px-3 rounded border border-[#E2E8F0] text-[13px]">Cancel</button>
           <button
             disabled={!picked}
-            onClick={() => picked && onCreate({
-              client: { ...picked, email: creating ? email : picked.email, phone: creating ? phone : picked.phone },
-              matterType,
-              practiceArea,
-              responsible,
-              conflict,
-              conflictBy: conflictBy || undefined,
-              conflictAt: conflictAt || undefined,
-              funding,
-              description: description.trim() || `${picked.name} – ${matterType}`,
-            })}
+            onClick={() => {
+              if (!picked) return
+              void (async () => {
+                setSaveError('')
+                let client = { ...picked, email: creating ? email : picked.email, phone: creating ? phone : picked.phone }
+                if (picked.created) {
+                  if (!email.trim()) {
+                    setSaveError('Enter an email for the new client.')
+                    return
+                  }
+                  try {
+                    const saved = await api<ClientRecord>('/api/clients', {
+                      method: 'POST',
+                      body: JSON.stringify({ name: picked.name, type: 'Individual', email, phone, address: '' }),
+                    })
+                    client = { name: saved.name, ref: saved.ref, email: saved.email, phone: saved.phone, address: saved.address, created: true }
+                  } catch (err) {
+                    setSaveError(err instanceof Error ? err.message : 'The client could not be saved.')
+                    return
+                  }
+                }
+                onCreate({
+                  client,
+                  matterType,
+                  practiceArea,
+                  responsible,
+                  conflict,
+                  conflictBy: conflictBy || undefined,
+                  conflictAt: conflictAt || undefined,
+                  funding,
+                  description: description.trim() || `${picked.name} – ${matterType}`,
+                })
+              })()
+            }}
             className="h-8 px-3 rounded bg-[#2563EB] text-white text-[13px] font-semibold disabled:opacity-40"
           >
             Open matter

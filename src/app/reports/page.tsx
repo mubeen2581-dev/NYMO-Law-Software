@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
+import { isLiveData } from '@/lib/dataMode'
 import { formatCurrency } from '@/lib/utils'
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts'
 import { BarChart3, Download, FileText, TrendingUp, Users, Scale, Receipt, Filter } from 'lucide-react'
@@ -35,6 +36,10 @@ const practiceAreaData = [
 
 export default function ReportsPage() {
   const [period, setPeriod] = useState('6months')
+  const live = isLiveData()
+  const revenue = live ? revenueData.map(row => ({ ...row, revenue: 0, costs: 0, profit: 0 })) : revenueData
+  const solicitors = live ? [] : solicitorData
+  const areas = live ? [] : practiceAreaData
 
   return (
     <DashboardLayout>
@@ -59,10 +64,10 @@ export default function ReportsPage() {
         {/* KPI Row */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: 'Total Revenue (YTD)', value: formatCurrency(230680), change: '+18%', icon: TrendingUp, color: '#10b981' },
-            { label: 'Total Cases Opened', value: '64', change: '+12', icon: BarChart3, color: '#0F172A' },
-            { label: 'Legal Aid Claims', value: '12', change: '£14,840 value', icon: Scale, color: '#2563EB' },
-            { label: 'Outstanding Invoices', value: formatCurrency(18450), change: '18 invoices', icon: Receipt, color: '#f59e0b' },
+            { label: 'Total Revenue (YTD)', value: formatCurrency(live ? 0 : 230680), change: live ? '£0' : '+18%', icon: TrendingUp, color: '#10b981' },
+            { label: 'Total Cases Opened', value: live ? '0' : '64', change: live ? '0' : '+12', icon: BarChart3, color: '#0F172A' },
+            { label: 'Legal Aid Claims', value: live ? '0' : '12', change: live ? '£0 value' : '£14,840 value', icon: Scale, color: '#2563EB' },
+            { label: 'Outstanding Invoices', value: formatCurrency(live ? 0 : 18450), change: live ? '0 invoices' : '18 invoices', icon: Receipt, color: '#f59e0b' },
           ].map((s, i) => (
             <div key={i} className="bg-white rounded-xl border border-gray-200 p-4">
               <div className="flex items-center justify-between mb-3">
@@ -91,7 +96,7 @@ export default function ReportsPage() {
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={260}>
-              <BarChart data={revenueData}>
+              <BarChart data={revenue}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                 <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
                 <YAxis tick={{ fontSize: 12, fill: '#9ca3af' }} axisLine={false} tickLine={false} tickFormatter={v => `£${(v/1000).toFixed(0)}k`} />
@@ -119,7 +124,7 @@ export default function ReportsPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
-                  {solicitorData.map((s, i) => (
+                  {solicitors.map((s, i) => (
                     <tr key={i} className="hover:bg-gray-50/70">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
@@ -144,7 +149,7 @@ export default function ReportsPage() {
             <CardHeader><CardTitle>Revenue by Practice Area</CardTitle></CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {practiceAreaData.map((area, i) => (
+                {areas.map((area, i) => (
                   <div key={i}>
                     <div className="flex items-center justify-between mb-1">
                       <div className="flex items-center gap-2">

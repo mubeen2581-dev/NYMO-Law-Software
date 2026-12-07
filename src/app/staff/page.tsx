@@ -1,12 +1,13 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge, statusToBadgeVariant } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Modal } from '@/components/ui/modal'
-import { mockStaff } from '@/lib/mockData'
+import { api } from '@/lib/api'
+import type { StaffRecord } from '@/lib/records'
 import { getInitials } from '@/lib/utils'
 import { Users, UserCheck, Shield, Building2, Plus, Edit, Eye, Mail, Phone, Briefcase, Lock } from 'lucide-react'
 
@@ -28,7 +29,12 @@ const permissions = [
 export default function StaffPage() {
   const [activeTab, setActiveTab] = useState<'staff' | 'permissions' | 'offices'>('staff')
   const [showNew, setShowNew] = useState(false)
-  const [selected, setSelected] = useState<typeof mockStaff[0] | null>(null)
+  const [staffRows, setStaffRows] = useState<StaffRecord[]>([])
+  const [selected, setSelected] = useState<StaffRecord | null>(null)
+
+  useEffect(() => {
+    api<StaffRecord[]>('/api/staff').then(setStaffRows).catch(() => undefined)
+  }, [])
 
   return (
     <DashboardLayout>
@@ -36,9 +42,9 @@ export default function StaffPage() {
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: 'Total Staff', value: mockStaff.length, icon: Users, color: '#0F172A' },
-            { label: 'Solicitors', value: mockStaff.filter(s => s.role === 'Solicitor').length, icon: UserCheck, color: '#2563EB' },
-            { label: 'Support Staff', value: mockStaff.filter(s => !['Solicitor', 'Firm Administrator'].includes(s.role)).length, icon: Users, color: '#10b981' },
+            { label: 'Total Staff', value: staffRows.length, icon: Users, color: '#0F172A' },
+            { label: 'Solicitors', value: staffRows.filter(s => s.role === 'Solicitor').length, icon: UserCheck, color: '#2563EB' },
+            { label: 'Support Staff', value: staffRows.filter(s => !['Solicitor', 'Firm Administrator'].includes(s.role)).length, icon: Users, color: '#10b981' },
             { label: 'Offices', value: 1, icon: Building2, color: '#f59e0b' },
           ].map((s, i) => (
             <div key={i} className="bg-white rounded-xl border border-gray-200 p-4">
@@ -73,7 +79,7 @@ export default function StaffPage() {
             </CardHeader>
             <CardContent className="p-0">
               <div className="divide-y divide-gray-50">
-                {mockStaff.map(staff => (
+                {staffRows.map(staff => (
                   <div key={staff.id} className="flex items-center gap-4 px-6 py-4 hover:bg-gray-50/70 transition-colors">
                     <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0" style={{ background: '#0F172A' }}>
                       {getInitials(staff.name)}
@@ -175,7 +181,7 @@ export default function StaffPage() {
                 <div>📍 1 Temple Court, Fleet Street, London EC4Y 1AA</div>
                 <div>📞 020 7123 4567</div>
                 <div>✉️ info@nymolaw.co.uk</div>
-                <div>👥 {mockStaff.length} staff members</div>
+                <div>👥 {staffRows.length} staff members</div>
               </div>
               <Button size="sm" variant="outline" className="mt-4">Edit Office</Button>
             </div>

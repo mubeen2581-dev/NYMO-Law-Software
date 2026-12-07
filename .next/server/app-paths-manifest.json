@@ -1,8 +1,10 @@
 {
+  "/clients/page": "app/clients/page.js",
   "/cases/page": "app/cases/page.js",
-  "/documents/page": "app/documents/page.js",
+  "/api/legal-aid/route": "app/api/legal-aid/route.js",
+  "/api/mode/route": "app/api/mode/route.js",
   "/dashboard/page": "app/dashboard/page.js",
-  "/calendar/page": "app/calendar/page.js",
-  "/login/page": "app/login/page.js",
-  "/legal-aid/page": "app/legal-aid/page.js"
+  "/api/auth/session/route": "app/api/auth/session/route.js",
+  "/legal-aid/page": "app/legal-aid/page.js",
+  "/settings/page": "app/settings/page.js"
 }

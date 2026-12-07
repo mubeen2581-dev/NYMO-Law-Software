@@ -3,7 +3,8 @@ import { useState, useRef, useEffect } from 'react'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { mockCases, mockClients } from '@/lib/mockData'
+import { isLiveData } from '@/lib/dataMode'
+import { mockCases } from '@/lib/mockData'
 import { Bot, Send, FileText, Scale, Briefcase, Sparkles, User, Copy, ThumbsUp, ThumbsDown, ChevronRight, AlertTriangle, RefreshCw } from 'lucide-react'
 
 type Message = { role: 'user' | 'assistant'; content: string; time: string }
@@ -20,7 +21,7 @@ const quickActions = [
 const sampleResponses: Record<string, string> = {
   default: `I'm here to assist you with legal drafting, case research, and document generation.\n\n**What I can help with:**\n- Draft legal correspondence and documents\n- Summarise case documents and history\n- Suggest appropriate legal aid fee codes\n- Identify missing case information\n- Research legal questions\n\n*Please note: All AI-generated content requires review and approval by a qualified solicitor before use.*`,
   care: `Here is a draft client care letter for James Robertson:\n\n---\n\n**[FIRM LETTERHEAD]**\n\nDate: 25 November 2024\n\nDear Mr Robertson,\n\n**Re: Criminal Matter – Client Care Letter**\n\nThank you for instructing Blackstone Solicitors in connection with the above matter. We are pleased to act on your behalf.\n\n**Your Solicitor**\nSarah Johnson will have day-to-day conduct of your matter. If she is unavailable, another member of the team will assist.\n\n**Our Charges**\nThis matter is funded by way of Legal Aid. You have been assessed as financially eligible. There may be circumstances in which a contribution is required from you – we will advise you if this applies.\n\n**What We Will Do**\nWe will advise and represent you in connection with the criminal proceedings against you, keeping you informed of progress and ensuring you understand the charges you face.\n\n*[This is an AI-generated draft. Please review, complete all details, and obtain partner approval before sending.]*`,
-  feecode: `For a **Crime Lower** matter in the **Magistrates Court**, the standard LAA fee codes are:\n\n| Code | Description | Standard Value |\n|------|-------------|----------------|\n| **FGCR1** | Crime Lower – Standard Fee (Guilty Plea) | £386.00 |\n| **FGCR2** | Crime Lower – Enhanced (Contested) | £489.00 |\n| **FGCR3** | Crime Lower – Escape Fee | Hourly rate |\n\n**Recommendation:** Use **FGCR1** for this matter unless the case proceeds to a contested hearing, in which case consider **FGCR2**.\n\n*Fee tables are based on LAA Crime Contract 2017 (as amended). Always verify against the current LAA Contract Specification.*`,
+  feecode: `For an undesignated-area magistrates’ court matter, the SaBC fee code is the field that prices the claim.\n\n| Code | Stage reached | Use |\n|------|---------------|-----|\n| **PROE1** | PROE | Category 1A lower standard fee. Standard fee category **1EW**. |\n| **PROE2** | PROE | Category 1B lower standard fee. Standard fee category **1SO**. |\n| **PROE3** | PROE | Category 2 lower standard fee. Standard fee category **2**. |\n| **INVC** | INVC | Police station attendance. SaBC pays the scheme fee for the police station. |\n\n**Recommendation:** Use **PROE1** with stage reached **PROE** and standard fee category **1EW** for a category 1A lower standard fee. Report the costs incurred. SaBC calculates the fee from the fee code.\n\n*Codes are taken from the October 2026 Guidance for Reporting Crime Lower Work. Confirm the category before the monthly file is exported.*`,
 }
 
 export default function AIAssistantPage() {
@@ -95,7 +96,7 @@ export default function AIAssistantPage() {
               <select value={linkedCase} onChange={e => setLinkedCase(e.target.value)}
                 className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy-500">
                 <option value="">Select case...</option>
-                {mockCases.map(c => <option key={c.id} value={c.ref}>{c.ref}</option>)}
+                {(isLiveData() ? [] : mockCases).map(c => <option key={c.id} value={c.ref}>{c.ref}</option>)}
               </select>
               {linkedCase && (
                 <div className="bg-navy-50 rounded-lg p-2 text-xs text-navy-700">

@@ -6,7 +6,8 @@ import { Badge, statusToBadgeVariant } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input, Select } from '@/components/ui/input'
 import { Modal } from '@/components/ui/modal'
-import { mockClients } from '@/lib/mockData'
+import { api } from '@/lib/api'
+import type { ClientRecord } from '@/lib/records'
 import { formatDate, getInitials } from '@/lib/utils'
 import { Search, Filter, Plus, Users, UserCheck, Building2, AlertCircle, Eye, Edit, Phone, Mail, MapPin, Briefcase, Shield } from 'lucide-react'
 
@@ -14,14 +15,49 @@ export default function ClientsPage() {
   const [search, setSearch] = useState('')
   const [typeFilter, setTypeFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState('all')
-  const [selected, setSelected] = useState<typeof mockClients[0] | null>(null)
+  const [clients, setClients] = useState<ClientRecord[]>([])
+  const [selected, setSelected] = useState<ClientRecord | null>(null)
   const [showNew, setShowNew] = useState(false)
+  const [form, setForm] = useState({ kind: 'Individual', first: '', last: '', email: '', phone: '', dob: '', address: '', city: '', postcode: '' })
+  const [formError, setFormError] = useState('')
+  const [saving, setSaving] = useState(false)
 
   useEffect(() => {
+    api<ClientRecord[]>('/api/clients').then(setClients).catch(() => undefined)
     if (new URLSearchParams(window.location.search).get('new') === '1') setShowNew(true)
   }, [])
 
-  const filtered = mockClients.filter(c => {
+  async function createClient() {
+    setFormError('')
+    const name = form.kind === 'Business' ? form.first.trim() : [form.first, form.last].filter(Boolean).join(' ').trim()
+    if (name.length < 2 || !form.email.trim()) {
+      setFormError('Enter the client name and email.')
+      return
+    }
+    setSaving(true)
+    try {
+      const created = await api<ClientRecord>('/api/clients', {
+        method: 'POST',
+        body: JSON.stringify({
+          name,
+          type: form.kind,
+          email: form.email,
+          phone: form.phone,
+          address: [form.address, form.city, form.postcode].filter(Boolean).join(', '),
+          dob: form.dob,
+        }),
+      })
+      setClients(rows => [...rows, created])
+      setShowNew(false)
+      setForm({ kind: 'Individual', first: '', last: '', email: '', phone: '', dob: '', address: '', city: '', postcode: '' })
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'The client could not be saved.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const filtered = clients.filter(c => {
     const matchSearch = c.name.toLowerCase().includes(search.toLowerCase()) ||
       c.ref.toLowerCase().includes(search.toLowerCase()) ||
       c.email.toLowerCase().includes(search.toLowerCase())
@@ -36,10 +72,10 @@ export default function ClientsPage() {
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: 'Total Clients', value: mockClients.length, icon: Users, color: '#0F172A' },
-            { label: 'Individual', value: mockClients.filter(c => c.type === 'Individual').length, icon: UserCheck, color: '#2563EB' },
-            { label: 'Business', value: mockClients.filter(c => c.type === 'Business').length, icon: Building2, color: '#10b981' },
-            { label: 'AML Pending', value: mockClients.filter(c => c.amlStatus !== 'Verified').length, icon: AlertCircle, color: '#f59e0b' },
+            { label: 'Total Clients', value: clients.length, icon: Users, color: '#0F172A' },
+            { label: 'Individual', value: clients.filter(c => c.type === 'Individual').length, icon: UserCheck, color: '#2563EB' },
+            { label: 'Business', value: clients.filter(c => c.type === 'Business').length, icon: Building2, color: '#10b981' },
+            { label: 'AML Pending', value: clients.filter(c => c.amlStatus !== 'Verified').length, icon: AlertCircle, color: '#f59e0b' },
           ].map((s, i) => (
             <div key={i} className="bg-white rounded-xl border border-gray-200 p-4">
               <div className="flex items-center justify-between mb-3">
@@ -227,22 +263,22 @@ export default function ClientsPage() {
           <div className="p-6 space-y-5">
             <div className="grid grid-cols-2 gap-4">
               <div className="col-span-2">
-                <select className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy-500">
-                  <option>Individual Client</option>
-                  <option>Business Client</option>
+                <select value={form.kind} onChange={e => setForm(current => ({ ...current, kind: e.target.value }))} className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy-500">
+                  <option value="Individual">Individual Client</option>
+                  <option value="Business">Business Client</option>
                 </select>
               </div>
-              <Input label="First Name" placeholder="Enter first name" />
-              <Input label="Last Name" placeholder="Enter last name" />
-              <Input label="Email Address" type="email" placeholder="client@email.com" />
-              <Input label="Phone Number" placeholder="07700 900000" />
-              <Input label="Date of Birth" type="date" />
+              <Input label={form.kind === 'Business' ? 'Organisation' : 'First Name'} placeholder={form.kind === 'Business' ? 'Company name' : 'Enter first name'} value={form.first} onChange={e => setForm(current => ({ ...current, first: e.target.value }))} />
+              <Input label="Last Name" placeholder="Enter last name" value={form.last} onChange={e => setForm(current => ({ ...current, last: e.target.value }))} disabled={form.kind === 'Business'} />
+              <Input label="Email Address" type="email" placeholder="client@email.com" value={form.email} onChange={e => setForm(current => ({ ...current, email: e.target.value }))} />
+              <Input label="Phone Number" placeholder="07700 900000" value={form.phone} onChange={e => setForm(current => ({ ...current, phone: e.target.value }))} />
+              <Input label="Date of Birth" type="date" value={form.dob} onChange={e => setForm(current => ({ ...current, dob: e.target.value }))} />
               <Input label="National Insurance No." placeholder="AB 12 34 56 C" />
               <div className="col-span-2">
-                <Input label="Address" placeholder="Street address" />
+                <Input label="Address" placeholder="Street address" value={form.address} onChange={e => setForm(current => ({ ...current, address: e.target.value }))} />
               </div>
-              <Input label="City" placeholder="City" />
-              <Input label="Postcode" placeholder="Postcode" />
+              <Input label="City" placeholder="City" value={form.city} onChange={e => setForm(current => ({ ...current, city: e.target.value }))} />
+              <Input label="Postcode" placeholder="Postcode" value={form.postcode} onChange={e => setForm(current => ({ ...current, postcode: e.target.value }))} />
             </div>
             <div className="border-t border-gray-100 pt-4">
               <h4 className="text-sm font-semibold text-gray-700 mb-3">AML / Identity Check</h4>
@@ -251,9 +287,10 @@ export default function ClientsPage() {
                 <Button variant="outline" size="sm">Upload ID Documents</Button>
               </div>
             </div>
+            {formError && <p className="text-sm text-red-600">{formError}</p>}
             <div className="flex gap-3 justify-end pt-2">
               <Button variant="outline" onClick={() => setShowNew(false)}>Cancel</Button>
-              <Button variant="primary" onClick={() => setShowNew(false)}>Create Client</Button>
+              <Button variant="primary" disabled={saving} onClick={() => { void createClient() }}>{saving ? 'Saving…' : 'Create Client'}</Button>
             </div>
           </div>
         </Modal>

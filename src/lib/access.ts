@@ -1,5 +1,3 @@
-import { getSessionEmail } from '@/lib/auth'
-import { mockStaff } from '@/lib/mockData'
 import { getInitials } from '@/lib/utils'
 
 export type AccessRole = 'manager' | 'solicitor' | 'accounts' | 'support'
@@ -17,12 +15,6 @@ export interface Access {
   recordTime: boolean
   createInvoice: boolean
   legalAid: boolean
-}
-
-const KNOWN: Record<string, { name: string; roleLabel: string }> = {
-  'andrew.johnson@nymolaw.co.uk': { name: 'Andrew Johnson', roleLabel: 'Solicitor' },
-  'sam.gibbs@nymolaw.co.uk': { name: 'Sam Gibbs', roleLabel: 'Solicitor' },
-  'accounts@nymolaw.co.uk': { name: 'Accounts Team', roleLabel: 'Accounts Team' },
 }
 
 function permissionsFor(roleLabel: string): Omit<Access, 'name' | 'email' | 'initials' | 'roleLabel'> {
@@ -74,21 +66,57 @@ function permissionsFor(roleLabel: string): Omit<Access, 'name' | 'email' | 'ini
   }
 }
 
-export function resolveAccess(email?: string | null): Access {
-  const mail = (email || 'sarah.johnson@nymolaw.co.uk').trim().toLowerCase()
-  const staff = mockStaff.find(s => s.email.toLowerCase() === mail)
-  const known = KNOWN[mail]
-  const roleLabel = staff?.role || known?.roleLabel || 'Solicitor'
-  const name = staff?.name || known?.name || 'Sarah Johnson'
+const EMPTY: Access = {
+  name: '',
+  email: '',
+  initials: '',
+  role: 'support',
+  roleLabel: '',
+  firmWide: false,
+  viewAccounts: false,
+  createClient: false,
+  createMatter: false,
+  recordTime: false,
+  createInvoice: false,
+  legalAid: false,
+}
+
+let cached: Access | null = null
+
+export function setCachedAccess(access: Access | null) {
+  cached = access
+}
+
+export function accessFromSession(user: {
+  name: string
+  email: string
+  initials: string
+  roleLabel: string
+  role?: AccessRole
+  firmWide: boolean
+  viewAccounts: boolean
+  createClient: boolean
+  createMatter: boolean
+  recordTime: boolean
+  createInvoice: boolean
+  legalAid: boolean
+}): Access {
   return {
-    name,
-    email: staff?.email || known && mail || 'sarah.johnson@nymolaw.co.uk',
-    initials: getInitials(name),
-    roleLabel,
-    ...permissionsFor(roleLabel),
+    name: user.name,
+    email: user.email,
+    initials: user.initials || getInitials(user.name),
+    role: user.role || permissionsFor(user.roleLabel).role,
+    roleLabel: user.roleLabel,
+    firmWide: user.firmWide,
+    viewAccounts: user.viewAccounts,
+    createClient: user.createClient,
+    createMatter: user.createMatter,
+    recordTime: user.recordTime,
+    createInvoice: user.createInvoice,
+    legalAid: user.legalAid,
   }
 }
 
 export function currentAccess(): Access {
-  return resolveAccess(getSessionEmail())
+  return cached || EMPTY
 }

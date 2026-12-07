@@ -21,6 +21,7 @@ import {
   type Party,
 } from '@/data/mockMatters'
 import { currentAccess, type Access } from '@/lib/access'
+import { isLiveData } from '@/lib/dataMode'
 import { TopNavbar } from './TopNavbar'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { MatterRibbon } from './MatterRibbon'
@@ -54,7 +55,7 @@ const statusClass: Record<MatterStatus, string> = {
 }
 
 export function CasesApp() {
-  const [matters, setMatters] = useState<LegalMatter[]>(mockMatters)
+  const [matters, setMatters] = useState<LegalMatter[]>(() => (isLiveData() ? [] : mockMatters))
   const [activeId, setActiveId] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [listTab, setListTab] = useState<ListTab>('All Matters')
@@ -85,7 +86,7 @@ export function CasesApp() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
     const matter = params.get('matter')
-    if (matter && mockMatters.some(m => m.id === matter)) {
+    if (matter && matters.some(m => m.id === matter)) {
       setActiveId(matter)
       setTab('overview')
     }

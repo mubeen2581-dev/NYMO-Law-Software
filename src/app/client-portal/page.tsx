@@ -4,13 +4,14 @@ import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { isLiveData } from '@/lib/dataMode'
 import { mockClients } from '@/lib/mockData'
 import { Globe, Users, MessageSquare, FileText, Eye, Settings, CheckCircle, Clock, Mail, Send, Bell, Lock, Smartphone } from 'lucide-react'
 
 export default function ClientPortalPage() {
   const [activeTab, setActiveTab] = useState<'overview' | 'clients' | 'messages' | 'settings'>('overview')
 
-  const portalClients = mockClients.filter(c => c.status === 'Active').slice(0, 5)
+  const portalClients = isLiveData() ? [] : mockClients.filter(c => c.status === 'Active').slice(0, 5)
 
   return (
     <DashboardLayout>
@@ -18,10 +19,10 @@ export default function ClientPortalPage() {
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: 'Portal Active Clients', value: '5', icon: Users, color: '#0F172A' },
-            { label: 'Unread Messages', value: '3', icon: MessageSquare, color: '#f59e0b' },
-            { label: 'Docs Awaiting Signature', value: '2', icon: FileText, color: '#6366f1' },
-            { label: 'Pending Onboarding Forms', value: '1', icon: Clock, color: '#ef4444' },
+            { label: 'Portal Active Clients', value: String(portalClients.length), icon: Users, color: '#0F172A' },
+            { label: 'Unread Messages', value: isLiveData() ? '0' : '3', icon: MessageSquare, color: '#f59e0b' },
+            { label: 'Docs Awaiting Signature', value: isLiveData() ? '0' : '2', icon: FileText, color: '#6366f1' },
+            { label: 'Pending Onboarding Forms', value: isLiveData() ? '0' : '1', icon: Clock, color: '#ef4444' },
           ].map((s, i) => (
             <div key={i} className="bg-white rounded-xl border border-gray-200 p-4">
               <div className="w-9 h-9 rounded-lg flex items-center justify-center mb-3" style={{ background: s.color + '15' }}>

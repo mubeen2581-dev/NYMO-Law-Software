@@ -375,7 +375,7 @@ export function EmailPanel({
 
 export function LegalAidPanel({ matter }: { matter: LegalMatter }) {
   const reference = `LAA/${matter.matterNo.replace(/[^\d]/g, '').slice(0, 6) || '000'}`
-  const fee = matter.funding === 'Criminal Legal Aid' ? 'FGCR1' : matter.practiceArea === 'Family Law' ? 'FGFM1' : 'FGEM1'
+  const fee = matter.funding === 'Criminal Legal Aid' ? 'PROE1' : matter.practiceArea === 'Family Law' ? 'FVP010' : 'HOUS'
   const hours = matter.timeEntries.reduce((sum, row) => sum + row.hours, 0)
   return (
     <div className="flex-1 overflow-auto p-4 grid grid-cols-2 gap-3 content-start">
@@ -386,6 +386,7 @@ export function LegalAidPanel({ matter }: { matter: LegalMatter }) {
           <Row label="Status" value={matter.status === 'Closed' ? 'Closed' : 'Live'} />
           <Row label="Fee code" value={fee} />
         </dl>
+        <a href="/legal-aid" className="inline-block mt-3 text-[12px] text-[#2563EB] font-semibold">Open monthly bulk claims</a>
       </Card>
       <Card title="Work recorded">
         <p className="text-[12px] text-slate-700">{hours.toFixed(1)} hours on this certificate, recorded by {matter.responsible}.</p>

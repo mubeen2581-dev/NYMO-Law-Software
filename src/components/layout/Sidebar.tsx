@@ -102,7 +102,7 @@ export function Sidebar() {
           </div>
           <button
             aria-label="Sign out"
-            onClick={() => { signOut(); router.push('/') }}
+            onClick={() => { void signOut().then(() => router.push('/')) }}
             className="p-1.5 rounded-md text-white/50 hover:text-white hover:bg-white/10"
           >
             <LogOut size={14} />

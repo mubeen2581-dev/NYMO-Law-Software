@@ -120,7 +120,7 @@ export function TopNavbar({
             <div className="text-[11px] text-slate-500">{who.email}</div>
           </div>
           <button
-            onClick={() => { signOut(); router.push('/') }}
+            onClick={() => { void signOut().then(() => router.push('/')) }}
             className="w-full flex items-center gap-2 px-3 py-2 text-[13px] text-left hover:bg-[#F8FAFC]"
           >
             <LogOut size={14} /> Sign out

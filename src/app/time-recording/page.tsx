@@ -6,11 +6,15 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Modal } from '@/components/ui/modal'
-import { mockTimeEntries, mockCases, mockStaff } from '@/lib/mockData'
+import { api } from '@/lib/api'
+import type { MatterRecord, StaffRecord, TimeRecord } from '@/lib/records'
 import { formatDate, formatCurrency } from '@/lib/utils'
 import { Clock, Play, Pause, Square, Plus, Edit, Trash2, DollarSign, TrendingUp, Users, CheckSquare } from 'lucide-react'
 
 export default function TimeRecordingPage() {
+  const [entries, setEntries] = useState<TimeRecord[]>([])
+  const [matters, setMatters] = useState<MatterRecord[]>([])
+  const [staffRows, setStaffRows] = useState<StaffRecord[]>([])
   const [timerActive, setTimerActive] = useState(false)
   const [timerSeconds, setTimerSeconds] = useState(0)
   const [showManual, setShowManual] = useState(false)
@@ -19,6 +23,9 @@ export default function TimeRecordingPage() {
   const [feeEarner, setFeeEarner] = useState('')
 
   useEffect(() => {
+    api<TimeRecord[]>('/api/time').then(setEntries).catch(() => undefined)
+    api<MatterRecord[]>('/api/matters').then(setMatters).catch(() => undefined)
+    api<StaffRecord[]>('/api/staff').then(setStaffRows).catch(() => undefined)
     const params = new URLSearchParams(window.location.search)
     if (params.get('new') === '1') setShowManual(true)
     if (params.get('unbilled') === '1') setUnbilledOnly(true)
@@ -40,9 +47,37 @@ export default function TimeRecordingPage() {
     return `${h}:${m}:${sec}`
   }
 
-  const totalHours = mockTimeEntries.reduce((s, e) => s + e.hours, 0)
-  const billedHours = mockTimeEntries.filter(e => e.billed).reduce((s, e) => s + e.hours, 0)
-  const unbilledValue = mockTimeEntries.filter(e => !e.billed && e.chargeable).reduce((s, e) => s + e.hours * e.rate, 0)
+  const totalHours = entries.reduce((s, e) => s + e.hours, 0)
+  const billedHours = entries.filter(e => e.billed).reduce((s, e) => s + e.hours, 0)
+  const unbilledValue = entries.filter(e => !e.billed && e.chargeable).reduce((s, e) => s + e.hours * e.rate, 0)
+
+  function rateFor(staff: StaffRecord) {
+    if (staff.name === 'Priya Sharma') return 195
+    if (staff.role === 'Solicitor') return 185
+    if (staff.role === 'Paralegal') return 125
+    if (staff.role === 'Legal Secretary') return 95
+    return 0
+  }
+
+  async function saveEntry(form: HTMLFormElement) {
+    const data = new FormData(form)
+    const matter = matters.find(row => row.ref === String(data.get('caseRef')))
+    const hours = Number(data.get('hours'))
+    const created = await api<TimeRecord>('/api/time', {
+      method: 'POST',
+      body: JSON.stringify({
+        date: String(data.get('date') || ''),
+        caseRef: String(data.get('caseRef') || ''),
+        client: matter?.client || '',
+        description: String(data.get('description') || ''),
+        hours,
+        chargeable: String(data.get('kind') || 'Chargeable') !== 'Non-chargeable',
+      }),
+    })
+    setEntries(rows => [created, ...rows])
+    setShowManual(false)
+    setTimerSeconds(0)
+  }
 
   return (
     <DashboardLayout>
@@ -94,7 +129,7 @@ export default function TimeRecordingPage() {
               <div className="text-white/50 text-xs mb-1.5">Link to Case</div>
               <select className="w-full text-sm bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-white focus:outline-none">
                 <option value="" className="text-gray-800 bg-white">Select case...</option>
-                {mockCases.map(c => <option key={c.id} value={c.ref} className="text-gray-800 bg-white">{c.ref} – {c.client}</option>)}
+                {matters.map(c => <option key={c.id} value={c.ref} className="text-gray-800 bg-white">{c.ref} – {c.client}</option>)}
               </select>
             </div>
             <div>
@@ -150,7 +185,7 @@ export default function TimeRecordingPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
-                  {mockTimeEntries.filter(entry => (!unbilledOnly || !entry.billed) && (!feeEarner || entry.solicitor === feeEarner)).map(entry => (
+                  {entries.filter(entry => (!unbilledOnly || !entry.billed) && (!feeEarner || entry.solicitor === feeEarner)).map(entry => (
                     <tr key={entry.id} className="hover:bg-gray-50/70">
                       <td className="px-4 py-3 text-xs text-gray-500 whitespace-nowrap">{formatDate(entry.date)}</td>
                       <td className="px-4 py-3 text-sm text-gray-700 whitespace-nowrap">{entry.solicitor}</td>
@@ -191,12 +226,12 @@ export default function TimeRecordingPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
-                  {mockStaff.map((staff, i) => (
+                  {staffRows.map(staff => (
                     <tr key={staff.id} className="hover:bg-gray-50/70">
                       <td className="px-4 py-3 text-sm font-medium text-gray-900">{staff.name}</td>
                       <td className="px-4 py-3"><span className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded">{staff.role}</span></td>
-                      <td className="px-4 py-3 text-sm font-semibold text-gray-900">£{[185, 185, 195, 125, 95, 0][i] || 0}/hr</td>
-                      <td className="px-4 py-3 text-sm text-gray-600">£{[113, 113, 113, 71, 0, 0][i] || 0}/hr</td>
+                      <td className="px-4 py-3 text-sm font-semibold text-gray-900">£{rateFor(staff)}/hr</td>
+                      <td className="px-4 py-3 text-sm text-gray-600">£{staff.role === 'Solicitor' ? 113 : staff.role === 'Paralegal' ? 71 : 0}/hr</td>
                       <td className="px-4 py-3 text-xs text-gray-400">01 Apr 2024</td>
                     </tr>
                   ))}
@@ -208,9 +243,9 @@ export default function TimeRecordingPage() {
 
         {/* Manual Entry Modal */}
         <Modal open={showManual} onClose={() => setShowManual(false)} title="Add Time Entry" size="md">
-          <div className="p-6 space-y-4">
+          <form className="p-6 space-y-4" onSubmit={event => { event.preventDefault(); void saveEntry(event.currentTarget).catch(() => undefined) }}>
             <div className="grid grid-cols-2 gap-4">
-              <Input label="Date" type="date" defaultValue={new Date().toISOString().split('T')[0]} />
+              <Input name="date" label="Date" type="date" defaultValue={new Date().toISOString().split('T')[0]} required />
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-1.5 block">Time (HH:MM)</label>
                 <input type="time" className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy-500" defaultValue="09:00" />
@@ -218,19 +253,19 @@ export default function TimeRecordingPage() {
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 mb-1.5 block">Case</label>
-              <select className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none">
-                {mockCases.map(c => <option key={c.id}>{c.ref} – {c.client}</option>)}
+              <select name="caseRef" className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none" required>
+                {matters.map(c => <option key={c.id} value={c.ref}>{c.ref} – {c.client}</option>)}
               </select>
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 mb-1.5 block">Description of Work</label>
-              <textarea rows={3} placeholder="Describe the work carried out..." className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy-500 resize-none" />
+              <textarea name="description" rows={3} required placeholder="Describe the work carried out..." className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-navy-500 resize-none" />
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <Input label="Hours" type="number" step="0.25" placeholder="0.00" defaultValue={timerSeconds > 0 ? (timerSeconds / 3600).toFixed(2) : ''} />
+              <Input name="hours" label="Hours" type="number" step="0.25" min="0.25" placeholder="0.00" required defaultValue={timerSeconds > 0 ? (timerSeconds / 3600).toFixed(2) : ''} />
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-1.5 block">Type</label>
-                <select className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none">
+                <select name="kind" className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none">
                   <option>Chargeable</option>
                   <option>Non-chargeable</option>
                   <option>Legal Aid</option>
@@ -238,10 +273,10 @@ export default function TimeRecordingPage() {
               </div>
             </div>
             <div className="flex gap-3 justify-end">
-              <Button variant="outline" onClick={() => setShowManual(false)}>Cancel</Button>
-              <Button onClick={() => { setShowManual(false); setTimerSeconds(0) }}>Save Entry</Button>
+              <Button type="button" variant="outline" onClick={() => setShowManual(false)}>Cancel</Button>
+              <Button type="submit">Save Entry</Button>
             </div>
-          </div>
+          </form>
         </Modal>
       </div>
     </DashboardLayout>

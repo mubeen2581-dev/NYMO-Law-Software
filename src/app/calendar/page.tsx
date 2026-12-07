@@ -6,9 +6,10 @@ import { Badge, statusToBadgeVariant } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Modal } from '@/components/ui/modal'
+import { isLiveData } from '@/lib/dataMode'
 import { Calendar, Clock, Plus, ChevronLeft, ChevronRight, Gavel, Video, MapPin, Users, CheckSquare, AlertCircle } from 'lucide-react'
 
-const events = [
+const sampleEvents = [
   { id: '1', title: 'R v Robertson – Pre-trial Review', type: 'Court Hearing', date: '2024-11-26', time: '10:00', location: 'Westminster Magistrates Court', case: 'NYM/2024/CR/001', solicitor: 'Sarah Johnson', urgent: true },
   { id: '2', title: 'Mitchell – Client Conference', type: 'Client Meeting', date: '2024-11-27', time: '14:30', location: 'Blackstone Solicitors – Meeting Room 1', case: 'NYM/2024/FAM/002', solicitor: 'David Chen', urgent: false },
   { id: '3', title: 'Al-Hassan – Search Results Review', type: 'Internal', date: '2024-11-28', time: '09:00', location: 'Video call', case: 'NYM/2024/CON/004', solicitor: 'Sarah Johnson', urgent: false },
@@ -22,7 +23,7 @@ const events = [
   { id: '11', title: 'Orchard Close – survey', type: 'Deadline', date: '2026-12-08', time: '09:30', location: '9 Orchard Close', case: '150024', solicitor: 'Sam Gibbs', urgent: true },
 ]
 
-const tasks = [
+const sampleTasks = [
   { id: '1', title: 'Obtain CPS disclosure – Robertson', case: 'NYM/2024/CR/001', due: '2024-11-28', priority: 'High', status: 'Pending', assignee: 'Sarah Johnson' },
   { id: '2', title: 'Draft financial consent order', case: 'NYM/2024/FAM/002', due: '2024-11-30', priority: 'Medium', status: 'In Progress', assignee: 'David Chen' },
   { id: '3', title: 'Chase HMLR search results', case: 'NYM/2024/CON/004', due: '2024-11-27', priority: 'High', status: 'Pending', assignee: 'Sarah Johnson' },
@@ -64,6 +65,8 @@ export default function CalendarPage() {
     else if (next) setActiveTab('events')
   }, [])
 
+  const events = isLiveData() ? [] : sampleEvents
+  const tasks = isLiveData() ? [] : sampleTasks
   const today = new Date()
   const upcoming = events.filter(e => {
     if (feeEarner && e.solicitor !== feeEarner) return false

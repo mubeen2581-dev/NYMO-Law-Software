@@ -285,6 +285,43 @@ function weight(range: DashRange, staff: DashStaff, area: DashArea) {
   return RANGE_W[range] * STAFF_W[staff] * AREA_W[area]
 }
 
+export function emptyDashboard(): DashboardSnapshot {
+  return {
+    activeMatters: 0,
+    opened: 0,
+    activeTrend: 0,
+    wip: 0,
+    billableHours: 0,
+    wipTrend: 0,
+    debtors: 0,
+    overdueCount: 0,
+    debtorTrend: 0,
+    trust: 0,
+    trustLedgers: 0,
+    trustTrend: 0,
+    billableRatio: 0,
+    months: BASE_MONTHS.map(month => ({ month: month.month, billed: 0, collected: 0, opened: 0 })),
+    wipAging: [
+      { label: '0–30 Days', key: '0', amount: 0 },
+      { label: '31–60 Days', key: '31', amount: 0 },
+      { label: '61–90 Days', key: '61', amount: 0 },
+      { label: '90+ Days', key: '90', amount: 0 },
+    ],
+    debtorAging: [
+      { label: 'Current', key: 'Current', amount: 0 },
+      { label: '30 Days', key: '30 Days', amount: 0 },
+      { label: '60 Days', key: '60 Days', amount: 0 },
+      { label: '90+ Days Overdue', key: '90+ Days Overdue', amount: 0 },
+    ],
+    areas: [],
+    activity: [],
+    dates: [],
+    invoices: [],
+    yearRows: [],
+    matrix: [],
+  }
+}
+
 export function getDashboard(range: DashRange, staff: DashStaff, area: DashArea): DashboardSnapshot {
   const w = weight(range, staff, area)
   const head = STAFF_W[staff] * AREA_W[area]

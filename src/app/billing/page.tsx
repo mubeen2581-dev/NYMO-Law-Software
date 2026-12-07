@@ -6,29 +6,61 @@ import { Badge, statusToBadgeVariant } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Modal } from '@/components/ui/modal'
-import { mockInvoices, mockCases, mockClients } from '@/lib/mockData'
+import { api } from '@/lib/api'
+import type { ClientRecord, InvoiceRecord, MatterRecord } from '@/lib/records'
 import { formatDate, formatCurrency } from '@/lib/utils'
 import { Receipt, DollarSign, AlertCircle, CheckCircle, Plus, Download, Eye, Send, Edit, Printer, TrendingUp } from 'lucide-react'
 
 export default function BillingPage() {
-  const [selected, setSelected] = useState<typeof mockInvoices[0] | null>(null)
+  const [invoices, setInvoices] = useState<InvoiceRecord[]>([])
+  const [clients, setClients] = useState<ClientRecord[]>([])
+  const [matters, setMatters] = useState<MatterRecord[]>([])
+  const [selected, setSelected] = useState<InvoiceRecord | null>(null)
   const [showNew, setShowNew] = useState(false)
   const [filter, setFilter] = useState('all')
+  const [invoiceError, setInvoiceError] = useState('')
 
   useEffect(() => {
+    api<InvoiceRecord[]>('/api/invoices').then(setInvoices).catch(() => undefined)
+    api<ClientRecord[]>('/api/clients').then(setClients).catch(() => undefined)
+    api<MatterRecord[]>('/api/matters').then(setMatters).catch(() => undefined)
     const params = new URLSearchParams(window.location.search)
     const status = params.get('status')
     if (status && ['draft', 'outstanding', 'overdue', 'paid'].includes(status)) setFilter(status)
     if (params.get('new') === '1') setShowNew(true)
   }, [])
 
-  const totals = {
-    outstanding: mockInvoices.filter(i => i.status === 'Outstanding').reduce((s, i) => s + i.total, 0),
-    overdue: mockInvoices.filter(i => i.status === 'Overdue').reduce((s, i) => s + i.total, 0),
-    paid: mockInvoices.filter(i => i.status === 'Paid').reduce((s, i) => s + i.total, 0),
+  async function createInvoice(status: 'Draft' | 'Outstanding', form: HTMLFormElement) {
+    setInvoiceError('')
+    const data = new FormData(form)
+    const amount = Number(data.get('amount'))
+    try {
+      const created = await api<InvoiceRecord>('/api/invoices', {
+        method: 'POST',
+        body: JSON.stringify({
+          client: String(data.get('client') || ''),
+          caseRef: String(data.get('caseRef') || ''),
+          type: String(data.get('type') || 'Invoice'),
+          dueDate: String(data.get('dueDate') || ''),
+          amount,
+          applyVat: data.get('vat') === 'on',
+          status,
+        }),
+      })
+      setInvoices(rows => [created, ...rows])
+      setShowNew(false)
+    } catch (err) {
+      setInvoiceError(err instanceof Error ? err.message : 'The invoice could not be saved.')
+    }
   }
 
-  const filtered = filter === 'all' ? mockInvoices : mockInvoices.filter(i => i.status.toLowerCase() === filter)
+  const totals = {
+    outstanding: invoices.filter(i => i.status === 'Outstanding').reduce((s, i) => s + i.total, 0),
+    overdue: invoices.filter(i => i.status === 'Overdue').reduce((s, i) => s + i.total, 0),
+    paid: invoices.filter(i => i.status === 'Paid').reduce((s, i) => s + i.total, 0),
+  }
+
+  const filtered = filter === 'all' ? invoices : invoices.filter(i => i.status.toLowerCase() === filter)
 
   return (
     <DashboardLayout>
@@ -36,7 +68,7 @@ export default function BillingPage() {
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: 'Total Invoiced (Month)', value: formatCurrency(mockInvoices.reduce((s, i) => s + i.total, 0)), icon: Receipt, color: '#0F172A' },
+            { label: 'Total Invoiced (Month)', value: formatCurrency(invoices.reduce((s, i) => s + i.total, 0)), icon: Receipt, color: '#0F172A' },
             { label: 'Outstanding', value: formatCurrency(totals.outstanding), icon: DollarSign, color: '#f59e0b' },
             { label: 'Overdue', value: formatCurrency(totals.overdue), icon: AlertCircle, color: '#ef4444' },
             { label: 'Paid', value: formatCurrency(totals.paid), icon: CheckCircle, color: '#10b981' },
@@ -176,46 +208,47 @@ export default function BillingPage() {
 
         {/* New Invoice Modal */}
         <Modal open={showNew} onClose={() => setShowNew(false)} title="Create Invoice" size="lg">
-          <div className="p-6 space-y-4">
+          <form className="p-6 space-y-4" onSubmit={event => { event.preventDefault(); void createInvoice('Outstanding', event.currentTarget) }}>
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-1.5 block">Client</label>
-                <select className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none">
-                  {mockClients.map(c => <option key={c.id}>{c.name}</option>)}
+                <select name="client" className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none">
+                  {clients.map(c => <option key={c.id}>{c.name}</option>)}
                 </select>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-1.5 block">Case</label>
-                <select className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none">
-                  {mockCases.map(c => <option key={c.id}>{c.ref}</option>)}
+                <select name="caseRef" className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none">
+                  {matters.map(c => <option key={c.id}>{c.ref}</option>)}
                 </select>
               </div>
               <div>
                 <label className="text-sm font-medium text-gray-700 mb-1.5 block">Billing Type</label>
-                <select className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none">
+                <select name="type" className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none">
                   <option>Fixed Fee</option>
                   <option>Time-based (from time entries)</option>
                   <option>Disbursements only</option>
                   <option>Mixed</option>
                 </select>
               </div>
-              <Input label="Due Date" type="date" />
-              <Input label="Amount (excl. VAT)" type="number" placeholder="0.00" />
+              <Input name="dueDate" label="Due Date" type="date" required />
+              <Input name="amount" label="Amount (excl. VAT)" type="number" step="0.01" min="0.01" placeholder="0.00" required />
               <div className="flex items-center gap-2 mt-5">
-                <input type="checkbox" id="vat" className="w-4 h-4" defaultChecked />
+                <input type="checkbox" id="vat" name="vat" className="w-4 h-4" defaultChecked />
                 <label htmlFor="vat" className="text-sm text-gray-700">Apply VAT @ 20%</label>
               </div>
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 mb-1.5 block">Description</label>
-              <textarea rows={3} placeholder="Professional fees for..." className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none resize-none" />
+              <textarea name="description" rows={3} placeholder="Professional fees for..." className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none resize-none" />
             </div>
+            {invoiceError && <p className="text-sm text-red-600">{invoiceError}</p>}
             <div className="flex gap-3 justify-end">
-              <Button variant="outline" onClick={() => setShowNew(false)}>Cancel</Button>
-              <Button variant="outline" onClick={() => setShowNew(false)}>Save as Draft</Button>
-              <Button onClick={() => setShowNew(false)}>Create & Send</Button>
+              <Button type="button" variant="outline" onClick={() => setShowNew(false)}>Cancel</Button>
+              <Button type="button" variant="outline" onClick={event => { const form = event.currentTarget.form; if (form && form.reportValidity()) void createInvoice('Draft', form) }}>Save as Draft</Button>
+              <Button type="submit">Create & Send</Button>
             </div>
-          </div>
+          </form>
         </Modal>
       </div>
     </DashboardLayout>

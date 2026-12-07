@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Modal } from '@/components/ui/modal'
+import { isLiveData } from '@/lib/dataMode'
 import { formatDate } from '@/lib/utils'
 import {
   FileText, Folder, Upload, Plus, Search, Download, Eye, Trash2,
@@ -47,7 +48,9 @@ export default function DocumentsPage() {
   const [showGenerate, setShowGenerate] = useState(false)
   const [search, setSearch] = useState('')
 
-  const filtered = recentDocs.filter(d =>
+  const documents = isLiveData() ? [] : recentDocs
+  const categories = templateCategories.map(category => (isLiveData() ? { ...category, count: 0 } : category))
+  const filtered = documents.filter(d =>
     d.name.toLowerCase().includes(search.toLowerCase()) ||
     d.case.toLowerCase().includes(search.toLowerCase())
   )
@@ -58,10 +61,10 @@ export default function DocumentsPage() {
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: 'Total Documents', value: '482', icon: FileText, color: '#0F172A' },
-            { label: 'Templates Available', value: '395', icon: File, color: '#2563EB' },
-            { label: 'Pending Signatures', value: '3', icon: PenLine, color: '#f59e0b' },
-            { label: 'Shared with Clients', value: '12', icon: Share2, color: '#10b981' },
+            { label: 'Total Documents', value: isLiveData() ? '0' : '482', icon: FileText, color: '#0F172A' },
+            { label: 'Templates Available', value: isLiveData() ? '0' : '395', icon: File, color: '#2563EB' },
+            { label: 'Pending Signatures', value: isLiveData() ? '0' : '3', icon: PenLine, color: '#f59e0b' },
+            { label: 'Shared with Clients', value: isLiveData() ? '0' : '12', icon: Share2, color: '#10b981' },
           ].map((s, i) => (
             <div key={i} className="bg-white rounded-xl border border-gray-200 p-4">
               <div className="w-9 h-9 rounded-lg flex items-center justify-center mb-3" style={{ background: s.color + '15' }}>
@@ -152,7 +155,7 @@ export default function DocumentsPage() {
         {activeTab === 'templates' && (
           <div>
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-5">
-              {templateCategories.map((cat, i) => (
+              {categories.map((cat, i) => (
                 <button key={i} className="bg-white rounded-xl border border-gray-200 p-4 text-left hover:border-navy-300 hover:shadow-sm transition-all">
                   <div className="text-2xl mb-2">{cat.icon}</div>
                   <div className="text-sm font-semibold text-gray-900 leading-tight">{cat.name}</div>
@@ -178,8 +181,8 @@ export default function DocumentsPage() {
               <label className="text-sm font-medium text-gray-700 mb-1.5 block">Link to Case</label>
               <select className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none">
                 <option>Select case reference...</option>
-                <option>NYM/2024/CR/001 – R v Robertson</option>
-                <option>NYM/2024/FAM/002 – Mitchell v Mitchell</option>
+                {!isLiveData() && <option>NYM/2024/CR/001 – R v Robertson</option>}
+                {!isLiveData() && <option>NYM/2024/FAM/002 – Mitchell v Mitchell</option>}
               </select>
             </div>
             <div>

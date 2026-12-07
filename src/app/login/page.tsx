@@ -4,7 +4,9 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, Eye, EyeOff, Lock, Mail, Scale } from 'lucide-react'
-import { DEMO_EMAIL, DEMO_PASSWORD, signIn } from '@/lib/auth'
+import { accessFromSession, setCachedAccess } from '@/lib/access'
+import { api } from '@/lib/api'
+import { DEMO_EMAIL, DEMO_PASSWORD } from '@/lib/auth'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -16,22 +18,30 @@ export default function LoginPage() {
   const [error, setError] = useState('')
   const [resetNote, setResetNote] = useState('')
 
-  function enter(nextEmail: string) {
-    signIn(nextEmail)
-    router.push('/dashboard')
+  async function enter(nextEmail: string, nextPassword: string) {
+    setError('')
+    setLoading(true)
+    try {
+      await api('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email: nextEmail.trim(), password: nextPassword, keep }),
+      })
+      const session = await api<{ user: Parameters<typeof accessFromSession>[0] }>('/api/auth/session')
+      setCachedAccess(accessFromSession(session.user))
+      router.push('/dashboard')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Sign-in failed.')
+      setLoading(false)
+    }
   }
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
-    setError('')
     if (!email.trim() || !password) {
       setError('Enter your username and password.')
       return
     }
-    setLoading(true)
-    await new Promise(r => setTimeout(r, 400))
-    setLoading(false)
-    enter(email.trim())
+    await enter(email.trim(), password)
   }
 
   return (
@@ -115,7 +125,7 @@ export default function LoginPage() {
 
           <button
             type="button"
-            onClick={() => enter(DEMO_EMAIL)}
+            onClick={() => { void enter(DEMO_EMAIL, DEMO_PASSWORD) }}
             className="w-full h-10 rounded border border-[#CBD5E1] text-[13px] font-semibold text-[#0F172A] flex items-center justify-center gap-2 hover:bg-[#F8FAFC]"
           >
             <MicrosoftMark />

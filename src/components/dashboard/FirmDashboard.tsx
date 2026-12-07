@@ -9,16 +9,38 @@ import { FileText, Mail, Receipt } from 'lucide-react'
 import { TopNavbar } from '@/components/matters/TopNavbar'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { currentAccess, type Access } from '@/lib/access'
+import { isLiveData } from '@/lib/dataMode'
 import { formatCurrency } from '@/lib/utils'
 import { mockMatters } from '@/data/mockMatters'
+import { loadState } from '@/lib/legal-aid/store'
+import type { SabcState } from '@/lib/legal-aid/types'
 import {
-  CLIENT_ACCOUNT, DASH_AREAS, DASH_RANGES, DASH_STAFF, getAlerts, getDashboard, legalAidSummary,
+  CLIENT_ACCOUNT, DASH_AREAS, DASH_RANGES, DASH_STAFF, emptyDashboard, getAlerts, getDashboard, legalAidSummary,
   type ActivityItem, type DashArea, type DashRange, type DashStaff, type DashboardSnapshot,
 } from '@/data/mockDashboard'
 
 type View = 'Manager Overview' | 'My Work' | 'Financial & WIP' | 'Matter Analytics'
 
 const VIEWS: View[] = ['Manager Overview', 'My Work', 'Financial & WIP', 'Matter Analytics']
+
+function summariseLegalAid(state: SabcState) {
+  const latest = new Map<string, SabcState['submissions'][number]>()
+  for (const submission of state.submissions) {
+    for (const claimId of submission.claimIds) latest.set(claimId, submission)
+  }
+  const awaiting = state.claims.filter(claim => {
+    if (!claim.included) return false
+    const result = latest.get(claim.id)
+    return !result || result.status === 'rejected'
+  }).length
+  const submitted = state.submissions.filter(row => row.status === 'accepted' || row.status === 'accepted-with-warnings').length
+  const rejected = state.submissions.filter(row => row.status === 'rejected').length
+  const outstanding = state.submissions.reduce((sum, row) => {
+    if (row.status === 'rejected' || row.paymentStatus === 'paid' || row.paymentStatus === 'reconciled') return sum
+    return sum + (row.reportedValue || 0)
+  }, 0)
+  return { awaiting, submitted, rejected, outstanding }
+}
 
 const AREA_LINK: Record<string, string> = {
   Conveyancing: 'Conveyancing',
@@ -38,6 +60,7 @@ export function FirmDashboard() {
   const [debtBucket, setDebtBucket] = useState<string | null>(null)
   const [done, setDone] = useState<string[]>([])
   const [query, setQuery] = useState('')
+  const [aidLive, setAidLive] = useState<{ awaiting: number; submitted: number; rejected: number; outstanding: number } | null>(null)
 
   useEffect(() => {
     const user = currentAccess()
@@ -46,13 +69,18 @@ export function FirmDashboard() {
       setView('My Work')
       if ((DASH_STAFF as readonly string[]).includes(user.name)) setStaff(user.name as DashStaff)
     }
+    if (user.legalAid) {
+      loadState().then(state => setAidLive(summariseLegalAid(state))).catch(() => setAidLive(null))
+    }
   }, [])
 
-  const data = useMemo(() => getDashboard(range, staff, area), [range, staff, area])
-  const aid = useMemo(() => legalAidSummary(staff), [staff])
-  const alerts = useMemo(() => getAlerts(staff), [staff])
+  const data = useMemo(() => (isLiveData() ? emptyDashboard() : getDashboard(range, staff, area)), [range, staff, area])
+  const aid = useMemo(() => aidLive || (isLiveData() ? { awaiting: 0, submitted: 0, rejected: 0, outstanding: 0 } : legalAidSummary(staff)), [aidLive, staff])
+  const alerts = useMemo(() => (isLiveData() ? [] : getAlerts(staff)), [staff])
   const fee = staff === 'All Staff' ? '' : staff
+  const account = isLiveData() ? { ...CLIENT_ACCOUNT, status: 'Reconciled' as const, discrepancy: 0, items: [] } : CLIENT_ACCOUNT
   const mine = useMemo(() => {
+    if (isLiveData()) return []
     const person = access && !access.firmWide ? access.name : staff === 'All Staff' ? null : staff
     return mockMatters.filter(m => m.status !== 'Closed' && (!person || m.responsible === person))
   }, [access, staff])
@@ -135,8 +163,8 @@ export function FirmDashboard() {
               value={user?.viewAccounts ? formatCurrency(data.trust) : 'Restricted'}
               trend={data.trustTrend}
               hideTrend={!user?.viewAccounts}
-              foot={user?.viewAccounts ? `${CLIENT_ACCOUNT.status} · last reconciled ${CLIENT_ACCOUNT.lastReconciled}` : 'Accounts permission required'}
-              alert={!!user?.viewAccounts && CLIENT_ACCOUNT.status === 'Discrepancy'}
+              foot={user?.viewAccounts ? `${account.status} · last reconciled ${account.lastReconciled}` : 'Accounts permission required'}
+              alert={!!user?.viewAccounts && account.status === 'Discrepancy'}
               onClick={user?.viewAccounts ? () => router.push('/accounts?tab=client') : undefined}
             />
           </div>
@@ -145,6 +173,7 @@ export function FirmDashboard() {
             <Overview
               data={data}
               aid={aid}
+              account={account}
               showAccounts={!!user?.viewAccounts}
               onOpen={openMatter}
               onGo={href => router.push(href)}
@@ -167,10 +196,11 @@ export function FirmDashboard() {
 }
 
 function Overview({
-  data, aid, showAccounts, onOpen, onGo, debtBucket, setDebtBucket, invoices, done, setDone, fee,
+  data, aid, account, showAccounts, onOpen, onGo, debtBucket, setDebtBucket, invoices, done, setDone, fee,
 }: {
   data: DashboardSnapshot
   aid: { awaiting: number; submitted: number; rejected: number; outstanding: number }
+  account: typeof CLIENT_ACCOUNT
   showAccounts: boolean
   onOpen: (id: string) => void
   onGo: (href: string) => void
@@ -216,7 +246,7 @@ function Overview({
           <LegalAidFigures aid={aid} onGo={onGo} feeQ={feeQ} />
         </Card>
         <Card title="Client account">
-          <ClientAccount showAccounts={showAccounts} onGo={onGo} />
+          <ClientAccount account={account} showAccounts={showAccounts} onGo={onGo} />
         </Card>
       </div>
     </>
@@ -453,25 +483,25 @@ function LegalAidFigures({ aid, onGo, feeQ }: { aid: { awaiting: number; submitt
   )
 }
 
-function ClientAccount({ showAccounts, onGo }: { showAccounts: boolean; onGo: (href: string) => void }) {
+function ClientAccount({ account, showAccounts, onGo }: { account: typeof CLIENT_ACCOUNT; showAccounts: boolean; onGo: (href: string) => void }) {
   if (!showAccounts) {
     return <p className="text-[12px] text-slate-500">Reconciliation details are available to managers and the accounts team.</p>
   }
-  const ok = CLIENT_ACCOUNT.status === 'Reconciled'
+  const ok = account.status === 'Reconciled'
   return (
     <button onClick={() => onGo('/accounts?tab=reconcile')} className="w-full text-left">
       <div className="flex items-baseline justify-between gap-3">
         <div>
           <div className="text-[11px] text-slate-500">Last reconciliation</div>
-          <div className="text-[14px] font-semibold text-[#0F172A]">{CLIENT_ACCOUNT.lastReconciled}</div>
+          <div className="text-[14px] font-semibold text-[#0F172A]">{account.lastReconciled}</div>
         </div>
-        <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${ok ? 'bg-[#E6FFFA] text-[#319795]' : 'bg-red-50 text-red-700'}`}>{CLIENT_ACCOUNT.status}</span>
+        <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${ok ? 'bg-[#E6FFFA] text-[#319795]' : 'bg-red-50 text-red-700'}`}>{account.status}</span>
       </div>
-      <div className={`text-[12px] mt-2 ${CLIENT_ACCOUNT.discrepancy ? 'text-red-600 font-medium' : 'text-slate-500'}`}>
-        Outstanding discrepancy {formatCurrency(CLIENT_ACCOUNT.discrepancy)}
+      <div className={`text-[12px] mt-2 ${account.discrepancy ? 'text-red-600 font-medium' : 'text-slate-500'}`}>
+        Outstanding discrepancy {formatCurrency(account.discrepancy)}
       </div>
       <ul className="mt-1 space-y-0.5">
-        {CLIENT_ACCOUNT.items.map(item => (
+        {account.items.map(item => (
           <li key={item.id} className="text-[11px] text-slate-600 flex justify-between gap-2">
             <span className="truncate">{item.label}</span>
             <span>{formatCurrency(item.amount)}</span>

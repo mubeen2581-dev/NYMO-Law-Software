@@ -4,6 +4,7 @@ import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { isLiveData } from '@/lib/dataMode'
 import { formatDate, formatCurrency } from '@/lib/utils'
 import { BookOpen, Shield, AlertTriangle, TrendingUp, ArrowUpRight, ArrowDownLeft, RefreshCw, Download, Plus, CheckCircle, Info } from 'lucide-react'
 
@@ -31,8 +32,13 @@ export default function AccountsPage() {
   }, [])
   const [showTransfer, setShowTransfer] = useState(false)
 
-  const totalClientBalance = 5150
-  const clientAccBalance = 290750
+  const live = isLiveData()
+  const clientRows = live ? [] : clientLedgerEntries
+  const officeRows = live ? [] : officeEntries
+  const clientAccBalance = live ? 0 : 290750
+  const officeBalance = live ? 0 : 39000
+  const outstandingInvoices = live ? 0 : 18450
+  const mattersWithMoney = live ? 0 : 3
 
   return (
     <DashboardLayout>
@@ -63,7 +69,7 @@ export default function AccountsPage() {
             <div className="mt-3 pt-3 border-t border-gray-100">
               <div className="flex justify-between text-xs">
                 <span className="text-gray-500">Matters with client money</span>
-                <span className="font-semibold text-gray-700">3</span>
+                <span className="font-semibold text-gray-700">{mattersWithMoney}</span>
               </div>
             </div>
           </div>
@@ -78,12 +84,12 @@ export default function AccountsPage() {
                 <div className="font-bold text-gray-900 text-sm">Business Funds</div>
               </div>
             </div>
-            <div className="text-3xl font-bold text-gray-900">{formatCurrency(39000)}</div>
+            <div className="text-3xl font-bold text-gray-900">{formatCurrency(officeBalance)}</div>
             <div className="text-xs text-gray-400 mt-1">Available balance</div>
             <div className="mt-3 pt-3 border-t border-gray-100">
               <div className="flex justify-between text-xs">
                 <span className="text-gray-500">Outstanding invoices</span>
-                <span className="font-semibold text-orange-600">{formatCurrency(18450)}</span>
+                <span className="font-semibold text-orange-600">{formatCurrency(outstandingInvoices)}</span>
               </div>
             </div>
           </div>
@@ -98,8 +104,8 @@ export default function AccountsPage() {
                 <div className="font-bold text-gray-900 text-sm">Monthly Reconcile</div>
               </div>
             </div>
-            <div className="text-xl font-bold text-green-700">Balanced</div>
-            <div className="text-xs text-gray-400 mt-1">31 October 2024</div>
+            <div className="text-xl font-bold text-green-700">{live ? 'Not started' : 'Balanced'}</div>
+            <div className="text-xs text-gray-400 mt-1">{live ? 'No reconciliation on file' : '31 October 2024'}</div>
             <div className="mt-3 pt-3 border-t border-gray-100">
               <button onClick={() => setActiveTab('reconcile')} className="text-xs text-navy-700 hover:underline">Run November Reconciliation →</button>
             </div>
@@ -149,7 +155,7 @@ export default function AccountsPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
-                  {clientLedgerEntries.map(entry => (
+                  {clientRows.map(entry => (
                     <tr key={entry.id} className="hover:bg-gray-50/70">
                       <td className="px-4 py-3 text-xs text-gray-500 whitespace-nowrap">{formatDate(entry.date)}</td>
                       <td className="px-4 py-3 text-sm font-medium text-gray-900">{entry.client}</td>
@@ -187,7 +193,7 @@ export default function AccountsPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
-                  {officeEntries.map(entry => (
+                  {officeRows.map(entry => (
                     <tr key={entry.id} className="hover:bg-gray-50/70">
                       <td className="px-4 py-3 text-xs text-gray-500">{formatDate(entry.date)}</td>
                       <td className="px-4 py-3 text-sm text-gray-700">{entry.description}</td>
@@ -219,11 +225,11 @@ export default function AccountsPage() {
                   <div className="space-y-3">
                     <h4 className="font-semibold text-gray-800 text-sm">Client Account</h4>
                     {[
-                      { label: 'Balance per bank statement', value: formatCurrency(290750) },
+                      { label: 'Balance per bank statement', value: formatCurrency(clientAccBalance) },
                       { label: 'Less: receipts not yet credited', value: formatCurrency(0) },
                       { label: 'Add: payments not yet cleared', value: formatCurrency(0) },
-                      { label: 'Adjusted bank balance', value: formatCurrency(290750), bold: true },
-                      { label: 'Sum of client ledger balances', value: formatCurrency(290750) },
+                      { label: 'Adjusted bank balance', value: formatCurrency(clientAccBalance), bold: true },
+                      { label: 'Sum of client ledger balances', value: formatCurrency(clientAccBalance) },
                       { label: 'Difference', value: '£0.00', bold: true, ok: true },
                     ].map((row, i) => (
                       <div key={i} className={`flex justify-between text-sm py-2 ${i > 0 ? 'border-t border-gray-100' : ''}`}>

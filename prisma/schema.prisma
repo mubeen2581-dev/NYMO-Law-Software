@@ -1,0 +1,167 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  roleLabel    String
+  passwordHash String
+  phone        String    @default("")
+  office       String    @default("London")
+  active       Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  sessions     Session[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Client {
+  id        String   @id @default(cuid())
+  ref       String   @unique
+  name      String
+  type      String
+  email     String
+  phone     String   @default("")
+  address   String   @default("")
+  dob       String   @default("")
+  status    String   @default("Active")
+  amlStatus String   @default("Not Started")
+  createdAt DateTime @default(now())
+  matters   Matter[]
+}
+
+model Matter {
+  id           String  @id @default(cuid())
+  ref          String  @unique
+  title        String
+  clientId     String
+  client       Client  @relation(fields: [clientId], references: [id])
+  practiceArea String
+  solicitor    String
+  status       String
+  openedDate   String
+  courtDate    String  @default("")
+  valuePence   Int     @default(0)
+  legalAid     Boolean @default(false)
+  legalAidRef  String  @default("")
+  priority     String  @default("Medium")
+}
+
+model TimeEntry {
+  id          String  @id @default(cuid())
+  date        String
+  solicitor   String
+  clientName  String
+  caseRef     String
+  description String
+  hours       Float
+  ratePence   Int
+  chargeable  Boolean @default(true)
+  billed      Boolean @default(false)
+}
+
+model Invoice {
+  id          String @id @default(cuid())
+  ref         String @unique
+  clientName  String
+  caseRef     String
+  amountPence Int
+  vatPence    Int
+  totalPence  Int
+  status      String
+  dueDate     String
+  issuedDate  String
+  type        String
+}
+
+model LaaClaim {
+  id                String  @id
+  matterRef         String
+  officeId          String
+  area              String
+  category          String
+  reportingMonth    String
+  solicitor         String
+  feeCode           String
+  feeCodeOverridden Boolean @default(false)
+  rulesVersion      String
+  fieldsJson        String
+  included          Boolean @default(true)
+  accountOverride   String  @default("")
+}
+
+model LaaMatterStart {
+  id             String @id
+  officeId       String
+  area           String
+  reportingMonth String
+  category       String
+  count          Int
+}
+
+model LaaSubmission {
+  id              String @id
+  officeId        String
+  area            String
+  reportingMonth  String
+  filename        String
+  format          String
+  content         String
+  exportedAt      String
+  exportedBy      String
+  version         Int
+  status          String
+  submittedAt     String @default("")
+  laaReference    String @default("")
+  reportedValue   Float?
+  calculatedValue Float?
+  portalErrors    String @default("")
+  paymentStatus   String
+  claimIdsJson    String
+}
+
+model LaaAmendment {
+  id            String  @id
+  claimId       String
+  area          String
+  form          String
+  reason        String
+  requestedAt   String
+  requestedBy   String
+  status        String
+  voidRequested Boolean @default(false)
+}
+
+model LaaWorkspace {
+  id            Int    @id
+  approvalsJson String @default("{}")
+}
+
+model AppSetting {
+  id       Int    @id
+  dataMode String @default("demo")
+}
+
+model AuditEvent {
+  id         String   @id @default(cuid())
+  at         DateTime @default(now())
+  actorEmail String
+  action     String
+  detail     String   @default("")
+}

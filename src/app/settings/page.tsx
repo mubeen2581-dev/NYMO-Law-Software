@@ -1,9 +1,12 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { currentAccess } from '@/lib/access'
+import { api } from '@/lib/api'
+import { currentDataMode, setDataMode, type DataMode } from '@/lib/dataMode'
 import { Building2, Scale, Shield, Bell, Users, FileText, CreditCard, Globe, Lock, Database, Palette, Mail } from 'lucide-react'
 
 const settingSections = [
@@ -19,6 +22,10 @@ const settingSections = [
 
 export default function SettingsPage() {
   const [activeSection, setActiveSection] = useState('firm')
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('section') === 'data') setActiveSection('data')
+  }, [])
 
   return (
     <DashboardLayout>
@@ -195,7 +202,9 @@ export default function SettingsPage() {
             </Card>
           )}
 
-          {!['firm', 'billing', 'security', 'notifications', 'compliance'].includes(activeSection) && (
+          {activeSection === 'data' && <DataModeCard />}
+
+          {!['firm', 'billing', 'security', 'notifications', 'compliance', 'data'].includes(activeSection) && (
             <Card>
               <CardContent className="p-10 text-center text-gray-400">
                 <Settings size={40} className="mx-auto mb-3 opacity-30" />
@@ -207,6 +216,51 @@ export default function SettingsPage() {
         </div>
       </div>
     </DashboardLayout>
+  )
+}
+
+function DataModeCard() {
+  const [mode, setMode] = useState<DataMode>(currentDataMode())
+  const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState('')
+  const canChange = currentAccess().role === 'manager'
+
+  async function applyMode(next: DataMode) {
+    setNote('')
+    setBusy(true)
+    try {
+      await api('/api/mode', { method: 'POST', body: JSON.stringify({ mode: next }) })
+      setDataMode(next)
+      window.location.assign('/settings?section=data')
+    } catch (err) {
+      setNote(err instanceof Error ? err.message : 'The data mode could not be changed.')
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Card>
+      <CardHeader><CardTitle>Data mode</CardTitle></CardHeader>
+      <CardContent className="space-y-4">
+        <p className="text-sm text-gray-600">
+          Development loads the demonstration clients, matters, time, invoices, legal aid claims, and the sample figures on the other screens.
+          Production removes that data so the firm can be tested empty. Sign-in accounts stay in both modes.
+        </p>
+        <p className="text-sm text-gray-600">
+          Current mode: <span className="font-semibold text-gray-900">{mode === 'live' ? 'Production' : 'Development'}</span>
+        </p>
+        {canChange ? (
+          <div className="flex gap-3">
+            <Button disabled={busy || mode === 'demo'} onClick={() => { void applyMode('demo') }}>Use development data</Button>
+            <Button variant="outline" disabled={busy || mode === 'live'} onClick={() => { void applyMode('live') }}>Clear to production</Button>
+          </div>
+        ) : (
+          <p className="text-sm text-gray-500">A firm administrator can change this mode. Sign in as r.ahmed@nymolaw.co.uk.</p>
+        )}
+        <p className="text-xs text-gray-400">Switching back to development restores the original demonstration set. Records added during a test are removed.</p>
+        {note && <p className="text-sm text-red-600">{note}</p>}
+      </CardContent>
+    </Card>
   )
 }
 

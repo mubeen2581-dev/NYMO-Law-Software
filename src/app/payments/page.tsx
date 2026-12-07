@@ -3,6 +3,7 @@ import { DashboardLayout } from '@/components/layout/DashboardLayout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { isLiveData } from '@/lib/dataMode'
 import { formatDate, formatCurrency } from '@/lib/utils'
 import { CreditCard, Link, CheckCircle, XCircle, Clock, TrendingUp, Plus, Download, RefreshCw, Send } from 'lucide-react'
 
@@ -15,16 +16,20 @@ const payments = [
 ]
 
 export default function PaymentsPage() {
+  const rows = isLiveData() ? [] : payments
+  const received = isLiveData() ? 0 : 7570
+  const pending = isLiveData() ? 0 : 2520
+  const failed = rows.filter(row => row.status === 'Failed').length
   return (
     <DashboardLayout>
       <div className="space-y-5 animate-fade-in">
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: 'Received This Month', value: formatCurrency(7570), icon: CheckCircle, color: '#10b981' },
-            { label: 'Pending Payments', value: formatCurrency(2520), icon: Clock, color: '#f59e0b' },
-            { label: 'Failed Transactions', value: '1', icon: XCircle, color: '#ef4444' },
-            { label: 'Total Transactions', value: payments.length, icon: CreditCard, color: '#0F172A' },
+            { label: 'Received This Month', value: formatCurrency(received), icon: CheckCircle, color: '#10b981' },
+            { label: 'Pending Payments', value: formatCurrency(pending), icon: Clock, color: '#f59e0b' },
+            { label: 'Failed Transactions', value: String(failed), icon: XCircle, color: '#ef4444' },
+            { label: 'Total Transactions', value: rows.length, icon: CreditCard, color: '#0F172A' },
           ].map((s, i) => (
             <div key={i} className="bg-white rounded-xl border border-gray-200 p-4">
               <div className="w-9 h-9 rounded-lg flex items-center justify-center mb-3" style={{ background: s.color + '15' }}>
@@ -90,7 +95,7 @@ export default function PaymentsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50">
-                {payments.map(p => (
+                {rows.map(p => (
                   <tr key={p.id} className="hover:bg-gray-50/70">
                     <td className="px-4 py-3 text-xs text-gray-500">{formatDate(p.date)}</td>
                     <td className="px-4 py-3 text-sm font-medium text-gray-900">{p.client}</td>
