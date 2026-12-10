@@ -1,0 +1,8 @@
+# Static demonstration site. The API and database stay on the local machine.
+[build]
+  command = "npm run build:static"
+  publish = "out"
+
+[build.environment]
+  NEXT_PUBLIC_STATIC_DEMO = "true"
+  NODE_VERSION = "20"
